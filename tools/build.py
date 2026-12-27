@@ -25,6 +25,7 @@ from tools.common import (
 
 HTML = BUILD / "html"
 R_CELL = re.compile(r"^\s*`{3,}\{r\b", re.MULTILINE)
+DATA_FILE = re.compile(r"""["'](resources/[\w./-]+)["']""")
 
 
 def load_sources(root: Path) -> dict[str, str]:
@@ -92,7 +93,10 @@ def assemble(root: Path, html: Path, output: Path, sources: dict[str, str]) -> i
             problems.append(f"{sources[key]}: was not rendered")
             continue
         lesson = check_lesson(rendered.read_text(encoding="utf-8"), page, pages.values())
-        for asset in sorted(lesson.assets):
+        # Learners can run the code on the platform, so it needs the files that the code reads.
+        code = (root / sources[key]).read_text(encoding="utf-8")
+        data = {name for name in DATA_FILE.findall(code) if (root / name).is_file()}
+        for asset in sorted(lesson.assets | data):
             # Charts are created while rendering. Other files come from the repository.
             file = next((base / asset for base in (html, root) if (base / asset).is_file()), None)
             if file is None:

@@ -84,6 +84,11 @@ def test_revision_contains_only_what_lessons_use(root: Path) -> None:
         '<p><a href="../resources/data.csv">data</a></p></body>'
     )
     (root / "html/paths/one_files/unused.js").write_text("alert(1)")
+    (root / "resources" / "read.csv").write_text("a\n")
+    (root / "resources" / "unused.csv").write_text("a\n")
+    (root / "paths" / "two.qmd").write_text(
+        'read("resources/read.csv"); read("resources/none.csv")'
+    )
     output = root / "revision"
 
     count = assemble(root, root / "html", output, SOURCES)
@@ -96,6 +101,7 @@ def test_revision_contains_only_what_lessons_use(root: Path) -> None:
         "paths/two.html",
         "paths/one_files/plot.png",
         "resources/data.csv",
+        "resources/read.csv",
     }
     assert count == len(files)
     publication = Publication.model_validate_json((output / "publication.json").read_bytes())
