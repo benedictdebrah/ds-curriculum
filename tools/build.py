@@ -24,6 +24,8 @@ from tools.common import (
 )
 
 HTML = BUILD / "html"
+# The page about the project, which is not a lesson and may be left out.
+ABOUT = "about"
 R_CELL = re.compile(r"^\s*`{3,}\{r\b", re.MULTILINE)
 DATA_FILE = re.compile(r"""["'](resources/[\w./-]+)["']""")
 
@@ -87,14 +89,15 @@ def assemble(root: Path, html: Path, output: Path, sources: dict[str, str]) -> i
     files: dict[str, bytes] = {MANIFEST_NAME: (root / MANIFEST_NAME).read_bytes()}
     lessons: dict[str, RenderedLesson] = {}
     problems: list[str] = []
-    for key, page in pages.items():
+
+    def add(source: str, page: str) -> RenderedLesson | None:
         rendered = html / page
         if not rendered.is_file():
-            problems.append(f"{sources[key]}: was not rendered")
-            continue
+            problems.append(f"{source}: was not rendered")
+            return None
         lesson = check_lesson(rendered.read_text(encoding="utf-8"), page, pages.values())
         # Learners can run the code on the platform, so it needs the files that the code reads.
-        code = (root / sources[key]).read_text(encoding="utf-8")
+        code = (root / source).read_text(encoding="utf-8")
         data = {name for name in DATA_FILE.findall(code) if (root / name).is_file()}
         for asset in sorted(lesson.assets | data):
             # Charts are created while rendering. Other files come from the repository.
@@ -103,13 +106,20 @@ def assemble(root: Path, html: Path, output: Path, sources: dict[str, str]) -> i
                 lesson.problems.append(f"refers to a file that does not exist: {asset}")
             else:
                 files[asset] = file.read_bytes()
-        problems += [f"{sources[key]}: {problem}" for problem in lesson.problems]
+        problems.extend(f"{source}: {problem}" for problem in lesson.problems)
         files[page] = lesson.html.encode()
-        lessons[key] = RenderedLesson(path=page, sha256=sha256(files[page]))
+        return RenderedLesson(path=page, sha256=sha256(files[page]))
+
+    for key, page in pages.items():
+        if lesson := add(sources[key], page):
+            lessons[key] = lesson
+    about = add(f"{ABOUT}.qmd", f"{ABOUT}.html") if (root / f"{ABOUT}.qmd").is_file() else None
     if problems:
         raise CurriculumError(problems)
 
-    publication = Publication(manifest_sha256=sha256(files[MANIFEST_NAME]), lessons=lessons)
+    publication = Publication(
+        manifest_sha256=sha256(files[MANIFEST_NAME]), lessons=lessons, about=about
+    )
     files[PUBLICATION_NAME] = publication.model_dump_json(indent=2).encode() + b"\n"
     for name, content in files.items():
         (output / name).parent.mkdir(parents=True, exist_ok=True)

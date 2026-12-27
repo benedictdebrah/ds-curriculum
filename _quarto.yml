@@ -4,6 +4,7 @@ project:
   # Code runs from the repository root, so data is read with paths such as resources/data.csv.
   execute-dir: project
   render:
+    - about.qmd
     - paths/**/*.qmd
 
 format:

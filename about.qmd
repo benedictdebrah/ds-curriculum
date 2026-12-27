@@ -1,0 +1,23 @@
+---
+title: About
+---
+
+The Free Data Science School teaches statistics, programming and data science with free lessons and
+projects.
+
+## Why this school exists
+
+Data helps people answer questions about health, money, work and the world around them. Learning to use it
+should not depend on being able to pay for a course.
+
+## How it works
+
+You learn by doing. Each lesson starts from a concrete question, and you can change and run its code on the
+page. Projects then ask you to use what you have learned. There are no deadlines, so go at your own pace.
+
+## Who can take part
+
+Everyone. The lessons begin at the beginning, and you need no experience with programming or statistics.
+
+The school is open source. If you find a mistake or can explain something better, you can
+[suggest a change](https://github.com/benedictdebrah/ds-curriculum/blob/main/CONTRIBUTING.md).

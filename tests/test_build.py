@@ -110,6 +110,28 @@ def test_revision_contains_only_what_lessons_use(root: Path) -> None:
         assert lesson.sha256 == sha256((output / lesson.path).read_bytes())
 
 
+def test_about_page_is_published_with_the_lessons(root: Path) -> None:
+    (root / "about.qmd").write_text("about")
+    (root / "html/about.html").write_text('<body><p><a href="paths/one.qmd">Start</a></p></body>')
+    output = root / "revision"
+
+    assemble(root, root / "html", output, SOURCES)
+
+    publication = Publication.model_validate_json((output / "publication.json").read_bytes())
+    assert publication.about is not None
+    assert publication.about.path == "about.html"
+    assert publication.about.sha256 == sha256((output / "about.html").read_bytes())
+    assert publication.lessons.keys() == SOURCES.keys()
+
+
+def test_mistakes_in_the_about_page_are_reported(root: Path) -> None:
+    (root / "about.qmd").write_text("about")
+    (root / "html/about.html").write_text('<body><p>x</p><img src="me.png"></body>')
+
+    with pytest.raises(CurriculumError, match=r"about\.qmd: an image has no description"):
+        assemble(root, root / "html", root / "revision", SOURCES)
+
+
 def test_every_problem_is_reported_and_nothing_is_written(root: Path) -> None:
     (root / "html/paths/one.html").write_text('<p>x</p><img src="gone.png" alt="Gone">')
     (root / "html/paths/two.html").unlink()
