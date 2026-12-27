@@ -1,0 +1,64 @@
+A small clinic exported its visits. The staff typed most of it by hand, and it shows. Turn it into a
+table that you would trust, and answer three questions.
+
+## The data
+
+[clinic-visits.csv](../../../../resources/clinic-visits.csv) was made up for this project. Each row
+should be one visit.
+
+```{python}
+#| echo: false
+import pandas as pd
+
+pd.read_csv("resources/clinic-visits.csv", sep=";").head(6)
+```
+
+| Column    | Meaning                                                     |
+|:----------|:------------------------------------------------------------|
+| `visit`   | Number of the visit                                         |
+| `patient` | Patient code, with leading zeros                            |
+| `date`    | Day of the visit, with the day first                        |
+| `clinic`  | North or South                                              |
+| `wait`    | Minutes waited. `-1` means that nobody wrote it down.       |
+| `cost`    | Price of the visit, with a decimal comma                    |
+
+## Your task
+
+**Clean it.** Read the file correctly, then find and fix every problem. There are at least five
+kinds. Afterwards:
+
+- each visit appears once,
+- `patient` is text with its zeros,
+- `date` is a date, `wait` and `cost` are numbers,
+- `clinic` has exactly two values,
+- values that nobody wrote down are missing, not -1.
+
+**Answer these questions** with a table and one sentence each:
+
+1. How many visits did each clinic have in each month?
+2. How do waiting times compare between the clinics? Choose your measure with care, and look for a
+   value that cannot be right.
+3. What share of the waiting times is missing in each clinic?
+
+**Save** the clean table as `clean-visits.csv`.
+
+::: {.callout-tip collapse="true"}
+## Hint: finding problems
+Look at `shape`, `dtypes` and `isna().sum()`. Use `value_counts()` for text, `describe()` for
+numbers and `duplicated().sum()` for repeated rows.
+:::
+
+::: {.callout-warning}
+## Do not correct in silence
+Write down every change and how many rows it affected. If you remove a value because it looks
+impossible, say which one and why.
+:::
+
+## Check your work
+
+- The clean table has 40 rows.
+- Running your notebook from top to bottom, starting with the original file, gives the same result.
+- A reader can see what you changed without reading your code.
+
+Put your notebook, the original file and the clean table in a public GitHub repository with a short
+README, then submit its link below.

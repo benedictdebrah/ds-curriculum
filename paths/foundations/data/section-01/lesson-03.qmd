@@ -1,0 +1,94 @@
+Are Gentoo penguins heavier than the others, and by how much? To answer, split the table by species,
+calculate a mean for each part and put the results together. pandas does all three with `groupby`.
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+penguins.groupby("species")["body_mass"].mean().round(0)
+```
+
+Gentoo penguins weigh about 5.1 kilograms on average. The other two species weigh about 3.7.
+
+## Several summaries at once
+
+Give each result a name, followed by the column and the calculation:
+
+```{python}
+(
+    penguins
+    .groupby("species")
+    .agg(
+        penguins=("species", "size"),
+        weighed=("body_mass", "count"),
+        mean_mass=("body_mass", "mean"),
+        sd_mass=("body_mass", "std"),
+    )
+    .round(1)
+)
+```
+
+`size` counts rows and `count` counts values that are not missing. Always show how many observations
+stand behind a mean. A mean of three penguins deserves less trust than one of 151.
+
+## Several groups
+
+```{python}
+by_sex = (
+    penguins
+    .groupby(["species", "sex"], as_index=False)
+    .agg(mean_mass=("body_mass", "mean"))
+    .round(0)
+)
+by_sex
+```
+
+Males are heavier in every species. With `as_index=False`, the groups stay ordinary columns, which
+are easier to work with afterwards.
+
+::: {.callout-warning}
+## Rows that disappear
+`groupby` leaves out rows whose group is missing. The 11 penguins of unknown sex are not in the
+table above. Add `dropna=False` to see them as a group of their own.
+:::
+
+## Comparing each row with its group
+
+`agg` returns one row for each group. `transform` returns one value for each original row, so you
+can compare an animal with its own species:
+
+```{python}
+species_mean = penguins.groupby("species")["body_mass"].transform("mean")
+penguins["difference"] = penguins["body_mass"] - species_mean
+
+columns = ["species", "body_mass", "difference"]
+penguins.sort_values("difference", ascending=False)[columns].head(3).round(0)
+```
+
+The first one is the heaviest Gentoo, but the list also includes other species: compared with their
+own kind, they are remarkable too.
+
+## Practice
+
+1. Use the air quality data. Calculate the mean temperature and the number of days for each month.
+2. How many ozone values are missing in each month? Add up `isna()` for each month.
+3. In which month would you trust the mean ozone least?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+summary = air.groupby("Month").agg(
+    days=("Day", "size"),
+    mean_temp=("Temp", "mean"),
+    ozone_values=("Ozone", "count"),
+)
+summary["ozone_missing"] = summary["days"] - summary["ozone_values"]
+summary.round(1)
+```
+
+June, because only 9 of its 30 days have an ozone value.
+:::
+
+Next, [combine two tables](lesson-04.qmd).

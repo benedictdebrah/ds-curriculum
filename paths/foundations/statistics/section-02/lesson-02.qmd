@@ -1,0 +1,110 @@
+Do all species live on all islands? Do warm days have more ozone? Most interesting questions are
+about two variables at once. Which summary fits depends on their kinds.
+
+| Variables                | Summary                          | Chart        |
+|:-------------------------|:---------------------------------|:-------------|
+| Two categories           | Table of counts and shares       | Bar chart    |
+| A category and a number  | Mean or median for each category | Box plot     |
+| Two numbers              | Correlation                      | Scatter plot |
+
+## Two categories
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+pd.crosstab(penguins["species"], penguins["island"], margins=True)
+```
+
+Only Adelie penguins were seen on all three islands. Gentoo penguins were seen on Biscoe only.
+
+Shares can be calculated in two directions, and they answer different questions:
+
+```{python}
+by_species = pd.crosstab(
+    penguins["species"], penguins["island"], normalize="index"
+)
+by_species.mul(100).round(1)
+```
+
+Each row adds up to 100. Of all Adelie penguins, 28.9% were on Biscoe.
+
+```{python}
+by_island = pd.crosstab(
+    penguins["species"], penguins["island"], normalize="columns"
+)
+by_island.mul(100).round(1)
+```
+
+Here each column adds up to 100. Of all penguins on Biscoe, 26.2% were Adelie.
+
+::: {.callout-warning}
+## Mind the direction
+*Most patients with the disease are over 60* does not mean that *most people over 60 have the
+disease*. Always say what the share is a share of.
+:::
+
+## A category and a number
+
+```{python}
+(
+    penguins
+    .groupby("species")["flipper_length"]
+    .agg(["count", "mean", "median", "std"])
+    .round(1)
+)
+```
+
+Gentoo flippers are about 25 millimeters longer than the others on average. Compare that with the
+standard deviations of about 7: the difference is large compared with the variation within a
+species, so the groups barely overlap.
+
+If the groups were unusual in shape or had outliers, you would compare medians instead.
+
+## Two numbers
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+print(round(air["Temp"].corr(air["Ozone"]), 2))
+```
+
+The correlation of 0.7 says that warm days tended to have more ozone. The lesson on
+[correlation](../../visualization/section-01/lesson-04.qmd) explains the number and its traps.
+
+## A hidden third variable
+
+Is it true that penguins with longer bills have flatter ones?
+
+```{python}
+print(round(penguins["bill_length"].corr(penguins["bill_depth"]), 2))
+
+for species, group in penguins.groupby("species"):
+    r = group["bill_length"].corr(group["bill_depth"])
+    print(species, round(r, 2))
+```
+
+Over all penguins, the relationship is negative. Within each species, it is positive: longer bills
+are also deeper. The overall number is misleading because Gentoo bills are long and flat compared
+with those of Adelie penguins. A relationship that reverses within groups is known as *Simpson's
+paradox*. Before you believe an overall pattern, ask which groups are mixed in it.
+
+## Practice
+
+1. Make a table of species and sex. Is any species dominated by one sex?
+2. Compare the median wind speed of days above and below 80 degrees in the air quality data.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(pd.crosstab(penguins["species"], penguins["sex"]))
+
+air["warm"] = air["Temp"] > 80
+print(air.groupby("warm")["Wind"].agg(["count", "median"]))
+```
+
+No, both sexes are almost equally common in every species. Warm days had less wind.
+:::
+
+Next, turn numbers into pictures with [your first
+charts](../../visualization/section-01/lesson-01.qmd).

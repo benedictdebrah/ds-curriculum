@@ -1,0 +1,100 @@
+A colleague sends you test scores with one column for each test. It is easy to read, but which
+column would you group by to compare the tests? The same data can have different shapes, and most
+tools expect one of them.
+
+```{python}
+import pandas as pd
+
+wide = pd.DataFrame({
+    "student": ["Ama", "Kofi", "Esi"],
+    "test_1": [70, 60, 85],
+    "test_2": [85, 75, 80],
+})
+wide
+```
+
+## Tidy data
+
+In *tidy* data, each variable is a column and each observation is a row. Here, one observation is
+one score. The variables are the student, the test and the score, but the test is hidden in the
+column names.
+
+## From wide to long
+
+```{python}
+long = wide.melt(
+    id_vars="student", var_name="test", value_name="score"
+)
+long
+```
+
+`id_vars` are the columns to keep. The names of all others go into one new column, and their values
+into another. Three students with two tests give six rows.
+
+Now comparing tests is an ordinary grouping:
+
+```{python}
+long.groupby("test")["score"].mean().round(1)
+```
+
+It would work without changes for ten tests.
+
+## From long to wide
+
+For a report, wide tables are often easier to read:
+
+```{python}
+long.pivot(index="student", columns="test", values="score")
+```
+
+`pivot` needs exactly one value for each cell. When there are several, `pivot_table` combines them,
+by default with the mean:
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+penguins.pivot_table(
+    index="species", columns="sex", values="body_mass"
+).round(0)
+```
+
+This is the grouped summary by species and sex, arranged for comparing: each row shows the
+difference between the sexes.
+
+::: {.callout-tip}
+## Which shape do I need?
+Calculate and draw with long data. Show wide data to people. If you find yourself writing the same
+code for one column after another, melt first.
+:::
+
+## Practice
+
+This table shows rain in millimeters:
+
+```{python}
+rain = pd.DataFrame({
+    "city": ["Accra", "Lagos"],
+    "may": [140, 200],
+    "june": [180, 310],
+    "july": [45, 250],
+})
+```
+
+1. Make it long, with the columns `city`, `month` and `millimeters`.
+2. Calculate the total for each city.
+3. Turn the long table back into a wide one with a row for each month. Why are the months in an odd
+   order?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+long_rain = rain.melt("city", var_name="month", value_name="millimeters")
+print(long_rain.groupby("city")["millimeters"].sum())
+print(long_rain.pivot(index="month", columns="city", values="millimeters"))
+```
+
+pandas sorts text alphabetically, and it does not know that these are months. The next lesson shows
+how to tell it.
+:::
+
+Next, [give categories an order](lesson-06.qmd).

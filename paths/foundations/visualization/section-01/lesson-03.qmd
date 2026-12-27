@@ -1,0 +1,116 @@
+To compare amounts between categories, draw bars. It sounds too simple for a lesson, but bar charts
+are also the easiest charts to get wrong.
+
+## Counting with bars
+
+```{python}
+#| fig-alt: "Horizontal bar chart of penguins by species: Adelie 152, Gentoo 124 and Chinstrap 68."
+import matplotlib.pyplot as plt
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+counts = penguins["species"].value_counts().sort_values()
+
+fig, ax = plt.subplots(figsize=(6, 2.5))
+bars = ax.barh(counts.index, counts, color="#0b6b57")
+ax.bar_label(bars, padding=4)
+ax.set_xlabel("Number of penguins")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+Three choices make it easy to read. The bars are sorted by length, because species have no order of
+their own. They are horizontal, which leaves room for long names. And each bar shows its number.
+
+Keep the natural order for categories that have one, such as months or answers from *bad* to *good*.
+
+## Start at zero
+
+```{python}
+#| fig-alt: "Two bar charts of the same means. With the axis from zero, females and males differ moderately. With the axis from 3,800, the male bar looks many times longer."
+means = penguins.groupby("sex")["body_mass"].mean()
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(7, 3))
+for ax in (left, right):
+    ax.bar(means.index, means, color=["#d08a3c", "#0b6b57"])
+    ax.set_ylabel("Mean body mass (g)")
+left.set_title("Honest: starts at 0")
+right.set_ylim(3800, 4600)
+right.set_title("Misleading: starts at 3,800")
+fig.tight_layout()
+plt.show()
+```
+
+Males are about 18% heavier. On the right, their bar looks more than ten times as long. People
+compare the length of bars, so bars must start at 0. Dots and lines are read by position and may
+start elsewhere.
+
+## Two categories
+
+```{python}
+#| fig-alt: "Grouped bar chart of species on each island. Adelie penguins are on all islands, Gentoo only on Biscoe and Chinstrap only on Dream."
+table = pd.crosstab(penguins["island"], penguins["species"])
+
+fig, ax = plt.subplots(figsize=(6, 3.2))
+table.plot.bar(ax=ax, rot=0, color=["#0b6b57", "#d08a3c", "#4a5fc1"])
+ax.set_xlabel("")
+ax.set_ylabel("Number of penguins")
+ax.legend(frameon=False)
+plt.show()
+```
+
+Bars next to each other compare counts. To compare shares, stack them so that each bar adds up to
+100%:
+
+```{python}
+#| fig-alt: "Stacked bars that each add up to 100 percent. Biscoe is about three quarters Gentoo, Dream is somewhat more Chinstrap than Adelie, and Torgersen is entirely Adelie."
+shares = table.div(table.sum(axis=1), axis=0) * 100
+
+fig, ax = plt.subplots(figsize=(6, 3.2))
+shares.plot.barh(
+    ax=ax, stacked=True, color=["#0b6b57", "#d08a3c", "#4a5fc1"]
+)
+ax.set_ylabel("")
+ax.set_xlabel("Share of penguins (%)")
+ax.legend(frameon=False, ncols=3, loc="lower left", bbox_to_anchor=(0, 1))
+plt.show()
+```
+
+Stacked shares hide how many observations there are. Dream has 124 penguins and Torgersen 52, but
+their bars are equally long, so mention the numbers.
+
+::: {.callout-warning}
+## Avoid pie charts for comparing
+Angles are hard to judge. A pie can show one share that is close to a half or a quarter. For
+anything else, a sorted bar chart is clearer.
+:::
+
+## Practice
+
+1. Draw the number of penguins for each year. Should you sort the bars by length?
+2. Draw the mean flipper length of each species with dots instead of bars, on an axis that does not
+   start at
+   0. Why is that acceptable?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+#| fig-alt: "Left, bars for 110 penguins in 2007, 114 in 2008 and 120 in 2009. Right, dots for mean flipper length near 190, 196 and 217 millimeters."
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3))
+years = penguins["year"].value_counts().sort_index()
+left.bar(years.index.astype(str), years, color="#0b6b57")
+left.set_ylabel("Number of penguins")
+
+flippers = penguins.groupby("species")["flipper_length"].mean()
+right.plot(flippers, flippers.index, "o", color="#0b6b57", markersize=9)
+right.set_xlabel("Mean flipper length (mm)")
+fig.tight_layout()
+plt.show()
+```
+
+Years have an order, so keep it. Dots are compared by position, so nobody reads their distance from
+the edge as an amount.
+:::
+
+Next, measure how strongly [two numbers are related](lesson-04.qmd).

@@ -1,0 +1,99 @@
+A shop keeps its orders in one table and its customers in another. To see which city buys most, you
+need both. Joining connects rows that share a key, here the customer's number.
+
+```{python}
+import pandas as pd
+
+orders = pd.DataFrame({
+    "order": [1, 2, 3, 4, 5],
+    "customer": [10, 11, 10, 12, 99],
+    "amount": [50, 20, 35, 80, 15],
+})
+customers = pd.DataFrame({
+    "customer": [10, 11, 12, 13],
+    "city": ["Accra", "Lagos", "Accra", "Nairobi"],
+})
+```
+
+Customer 99 is missing from the second table, and customer 13 never ordered anything. How you join
+decides what happens to them.
+
+## Keeping every order
+
+```{python}
+orders.merge(customers, on="customer", how="left")
+```
+
+A left join keeps every row of the first table. Order 5 has no city, because nobody knows customer
+99.
+
+| `how`     | Keeps                                      |
+|:----------|:-------------------------------------------|
+| `"left"`  | every row of the first table               |
+| `"inner"` | only rows with a match in both. The default. |
+| `"right"` | every row of the second table              |
+| `"outer"` | every row of both                          |
+
+```{python}
+for how in ["left", "inner", "right", "outer"]:
+    print(how, len(orders.merge(customers, on="customer", how=how)))
+```
+
+An inner join would silently lose order 5 and its money. A left join, starting from the table you
+care about, is usually the safest choice.
+
+## Finding what does not match
+
+```{python}
+joined = orders.merge(customers, on="customer", how="outer", indicator=True)
+joined[joined["_merge"] != "both"]
+```
+
+## When rows multiply
+
+Suppose customer 10 was entered twice by mistake:
+
+```{python}
+twice = pd.concat([customers, customers.iloc[[0]]])
+wrong = orders.merge(twice, on="customer", how="left")
+print(orders["amount"].sum(), wrong["amount"].sum())
+```
+
+Both orders of customer 10 appear twice, and the total is too high. Nothing warns you. State what
+you expect, and pandas checks it:
+
+```{python}
+#| error: true
+orders.merge(twice, on="customer", how="left", validate="many_to_one")
+```
+
+`many_to_one` says that many orders may belong to one customer, but each customer appears once.
+
+::: {.callout-important}
+## After every join
+Compare the number of rows before and after. After a left join with a table of unique keys, it must
+be the same.
+:::
+
+If the key has different names, use `left_on` and `right_on`. To put tables with the same columns
+below each other, use `pd.concat([first, second])`.
+
+## Practice
+
+1. Which city has the highest total amount?
+2. List the customers who have never ordered.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+joined = orders.merge(customers, on="customer", how="left")
+print(joined.groupby("city")["amount"].sum())
+
+print(customers[~customers["customer"].isin(orders["customer"])])
+```
+
+Accra, with 165. The 15 of the unknown customer belong to no city, so mention them.
+:::
+
+Next, [change the shape of a table](lesson-05.qmd).

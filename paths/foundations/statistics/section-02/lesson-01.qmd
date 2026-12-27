@@ -1,0 +1,93 @@
+Which species did the researchers in Antarctica meet most often? You cannot take the mean of a
+species. You can count. A frequency table is the first summary for anything that comes in
+categories.
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+penguins["species"].value_counts()
+```
+
+The most frequent value is called the *mode*. Here it is Adelie, with 152 penguins.
+
+## Shares
+
+```{python}
+penguins["species"].value_counts(normalize=True).mul(100).round(1)
+```
+
+About 44% are Adelie. A count and a share answer different questions, so show both:
+
+```{python}
+table = pd.DataFrame({
+    "count": penguins["species"].value_counts(),
+    "percent": penguins["species"]
+        .value_counts(normalize=True).mul(100).round(1),
+})
+table
+```
+
+A share always needs its whole. *44%* means little until you add *of 344 penguins*.
+
+::: {.callout-warning}
+## Missing values are left out
+`value_counts` ignores them, and then shares are calculated from the rest. Show them with
+`dropna=False`:
+
+```{python}
+print(penguins["sex"].value_counts(dropna=False))
+```
+:::
+
+## Cumulative shares
+
+For values with an order, it helps to add up the shares. How many days were at most 80 degrees
+Fahrenheit?
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+groups = pd.cut(air["Temp"], bins=[50, 60, 70, 80, 90, 100])
+counts = groups.value_counts().sort_index()
+pd.DataFrame({
+    "days": counts,
+    "percent": (counts / counts.sum() * 100).round(1),
+    "cumulative": (counts.cumsum() / counts.sum() * 100).round(1),
+})
+```
+
+`(70, 80]` means above 70 and up to 80. The last column says that 55.6% of the days were at most 80
+degrees. Cumulative shares make no sense for species, because there is no order to add them up in.
+
+## The choice of groups matters
+
+```{python}
+for width in [10, 25]:
+    bins = range(50, 101, width)
+    print(pd.cut(air["Temp"], bins=bins).value_counts().sort_index())
+```
+
+With wide groups, most of the shape disappears. With very narrow ones, you only see noise. Try
+several, and choose limits that make sense to your readers.
+
+## Practice
+
+1. On which island were most penguins observed, and what is its share?
+2. Group the body mass into steps of 1,000 grams from 2,000 to 7,000. What share weighs at most
+   4,000 grams?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(penguins["island"].value_counts(normalize=True).round(3))
+
+groups = pd.cut(penguins["body_mass"], bins=range(2000, 7001, 1000))
+shares = groups.value_counts(normalize=True).sort_index()
+print(shares.cumsum().round(3))
+```
+
+Biscoe, with 48.8%. Of the penguins that were weighed, 49.7% had at most 4,000 grams.
+:::
+
+Next, look at [two variables together](lesson-02.qmd).

@@ -1,0 +1,110 @@
+Which penguins weigh more than six kilograms? What share of its body length is a bill? Questions
+like these need some of the rows, or a column that does not exist yet.
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+```
+
+## Filtering rows
+
+A condition gives a truth value for each row. Inside square brackets, it keeps the rows where it is
+true:
+
+```{python}
+heavy = penguins[penguins["body_mass"] > 6000]
+heavy[["species", "island", "body_mass", "sex"]]
+```
+
+Both are male Gentoo penguins from Biscoe. For several conditions, use `&` and `|` with parentheses,
+or write them as text with `query`:
+
+```{python}
+a = penguins[(penguins["species"] == "Adelie") & (penguins["year"] == 2009)]
+b = penguins.query("species == 'Adelie' and year == 2009")
+print(len(a), len(b))
+```
+
+`isin` checks a list of values:
+
+```{python}
+print(len(penguins[penguins["island"].isin(["Dream", "Biscoe"])]))
+```
+
+## Rows and columns together
+
+`loc` takes a condition for the rows, then the columns:
+
+```{python}
+penguins.loc[penguins["bill_length"] > 55, ["species", "bill_length"]]
+```
+
+## Sorting
+
+```{python}
+columns = ["species", "flipper_length"]
+penguins.sort_values("flipper_length", ascending=False)[columns].head(3)
+```
+
+## Adding columns
+
+`assign` returns a new table with extra columns and leaves the original unchanged:
+
+```{python}
+penguins = penguins.assign(
+    kilograms=penguins["body_mass"] / 1000,
+    bill_ratio=penguins["bill_length"] / penguins["bill_depth"],
+)
+penguins[["species", "kilograms", "bill_ratio"]].head(3).round(2)
+```
+
+`penguins["kilograms"] = ...` works too. To rename columns, use `rename(columns={"old": "new"})`,
+and to remove them, `drop(columns=[...])`.
+
+## Chaining steps
+
+Each method returns a table, so steps can follow each other. In parentheses, each gets its own line
+and the whole reads like a recipe:
+
+```{python}
+(
+    penguins
+    .query("species == 'Gentoo'")
+    .sort_values("body_mass")
+    .loc[:, ["sex", "kilograms"]]
+    .head(3)
+)
+```
+
+::: {.callout-warning}
+## Change the table, not a selection of it
+`penguins[penguins["year"] == 2007]["island"] = "?"` changes nothing, because the selection is a
+copy. Use a single `loc`, as in `penguins.loc[penguins["year"] == 2007, "island"] = "?"`.
+:::
+
+## Practice
+
+1. How many Chinstrap penguins are heavier than 4,000 grams?
+2. Which three penguins have the shortest flippers? Show their species, island and flipper length.
+3. Add a column `is_large` that is true from 5,000 grams. What share of the penguins with a known
+   weight is large?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(len(penguins.query("species == 'Chinstrap' and body_mass > 4000")))
+
+columns = ["species", "island", "flipper_length"]
+print(penguins.sort_values("flipper_length")[columns].head(3))
+
+known = penguins.dropna(subset=["body_mass"])
+known = known.assign(is_large=known["body_mass"] >= 5000)
+print(round(known["is_large"].mean(), 3))
+```
+
+Without removing unknown weights first, those two penguins would have counted as not large.
+:::
+
+Next, [compare groups](lesson-03.qmd).

@@ -1,0 +1,105 @@
+In June 1973, New York recorded ozone on only 9 of 30 days. Can you still say how June compares with
+July? Missing values are not only a technical problem. They can change your conclusion.
+
+## Finding them
+
+```{python}
+import pandas as pd
+
+air = pd.read_csv("resources/airquality.csv")
+missing = air.isna().sum()
+print(missing[missing > 0])
+print(air.groupby("Month")["Ozone"].apply(lambda s: s.isna().sum()))
+```
+
+Of the 37 missing ozone values, 21 are in June.
+
+## Why are they missing?
+
+| Reason                                             | Example                                        | Consequence            |
+|:---------------------------------------------------|:-----------------------------------------------|:-----------------------|
+| Completely at random                               | A sample was dropped                           | Less data, but no bias |
+| Related to something you know                      | A device was repaired in June                  | Compare within months  |
+| Related to the missing value itself                | Heavy smokers skip the question about smoking  | Bias you cannot see    |
+
+The data alone cannot tell you which one applies. Ask how it was collected.
+
+## Leaving rows out
+
+```{python}
+print(len(air), len(air.dropna()), len(air.dropna(subset=["Ozone"])))
+```
+
+`dropna()` removes every row with any gap, even in columns you do not use. Name the columns you need
+with `subset`.
+
+Most pandas summaries skip missing values by themselves, so you may be leaving rows out without
+noticing. Report the number of values you used.
+
+## Filling gaps
+
+The simplest idea is to use the mean:
+
+```{python}
+filled = air["Ozone"].fillna(air["Ozone"].mean())
+print(round(air["Ozone"].mean(), 1), round(filled.mean(), 1))
+print(round(air["Ozone"].std(), 1), round(filled.std(), 1))
+```
+
+The mean stays the same, but the standard deviation shrinks from 33.0 to 28.7. The data now looks
+more certain than it is, because 37 days have exactly the same value.
+
+A gap can also be filled from similar days, here from the same month:
+
+```{python}
+monthly = air.groupby("Month")["Ozone"].transform("median")
+by_month = air["Ozone"].fillna(monthly)
+print(round(by_month.std(), 1))
+```
+
+That is more sensible, but the filled values are still guesses. Keep a record of them:
+
+```{python}
+air["ozone_was_missing"] = air["Ozone"].isna()
+air["ozone_filled"] = by_month
+air[["Month", "Ozone", "ozone_filled", "ozone_was_missing"]].iloc[3:7]
+```
+
+For values in time order, `ffill()` repeats the last known value and `interpolate()` draws a line
+between neighbors. Machine learning libraries have more careful methods, which you will meet later.
+
+::: {.callout-important}
+## Never fill with 0
+Unless a gap really means *none*, zeros invent observations. Here they would lower the mean ozone
+from 42.1 to 31.9.
+:::
+
+## What to report
+
+State how many values were missing, where, what you did about it and whether another choice changes
+the conclusion. If it does, say so.
+
+## Practice
+
+Use the penguins.
+
+1. How many rows have no value for `sex`?
+2. Calculate the mean body mass with and without those rows. Does leaving them out matter?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+print(penguins["sex"].isna().sum())
+
+known = penguins.dropna(subset=["sex"])
+print(round(penguins["body_mass"].mean(), 1))
+print(round(known["body_mass"].mean(), 1))
+```
+
+Eleven rows. The means differ by about 5 grams, which is far less than the difference between
+species, so leaving them out does not matter here.
+:::
+
+Now use all of this in a [project](project-01.qmd).

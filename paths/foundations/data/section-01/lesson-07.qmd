@@ -1,0 +1,104 @@
+People typed their city into a form, and now you have *Accra*, *accra* and *ACCRA* with a space at
+the end. To Python these are three cities. This lesson cleans text and turns dates into something
+you can calculate with.
+
+## Cleaning text
+
+Text columns have methods under `.str`, which work on every value:
+
+```{python}
+import pandas as pd
+
+visits = pd.DataFrame({
+    "city": ["Accra", "accra ", "ACCRA", " Lagos", "lagos"],
+    "code": ["GH-014", "GH-203", "GH-007", "NG-110", "NG-042"],
+    "date": ["2026-01-30", "2026-02-02", "2026-02-14",
+             "2026-02-28", "2026-03-01"],
+})
+print(visits["city"].nunique())
+
+visits["city"] = visits["city"].str.strip().str.title()
+print(visits["city"].unique())
+```
+
+Five spellings became two cities. `strip` removes spaces at both ends, and `title` writes the first
+letter of each word as a capital.
+
+## Taking text apart
+
+```{python}
+print(visits["code"].str.startswith("GH").sum())
+
+parts = visits["code"].str.split("-", expand=True)
+visits["country"] = parts[0]
+visits["number"] = parts[1].astype(int)
+visits[["code", "country", "number"]].head(3)
+```
+
+With `expand=True`, each part becomes a column. `astype(int)` turns the text *014* into the number
+14.
+
+Use `.str.replace("old", "new")` to replace text, and `.str.contains("word")` to search for it.
+
+## Dates
+
+As text, dates cannot be subtracted. `to_datetime` converts them:
+
+```{python}
+visits["date"] = pd.to_datetime(visits["date"])
+print(visits["date"].max() - visits["date"].min())
+```
+
+Dates have their own methods under `.dt`:
+
+```{python}
+visits["month"] = visits["date"].dt.month
+visits["weekday"] = visits["date"].dt.day_name()
+visits[["date", "month", "weekday"]]
+```
+
+Counting by month is then an ordinary grouping:
+
+```{python}
+visits.groupby("month").size()
+```
+
+::: {.callout-warning}
+## Is 03/04/2026 in March or in April?
+It depends on the country. State the format instead of letting pandas guess:
+
+```{python}
+print(pd.to_datetime("03/04/2026", format="%d/%m/%Y").month_name())
+print(pd.to_datetime("03/04/2026", format="%m/%d/%Y").month_name())
+```
+
+In your own files, write dates as 2026-04-03. That form is never ambiguous, and it sorts correctly
+even as text.
+:::
+
+## Practice
+
+```{python}
+people = pd.DataFrame({
+    "name": ["mensah, ama", "OWUSU, KOFI"],
+    "born": ["12.05.1998", "03.11.2001"],
+})
+```
+
+1. Make the columns `last` and `first`, with proper capitals and no spaces.
+2. Convert `born`, where the day comes first. On which weekday was each person born?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+parts = people["name"].str.title().str.split(", ", expand=True)
+people["last"] = parts[0]
+people["first"] = parts[1]
+people["born"] = pd.to_datetime(people["born"], format="%d.%m.%Y")
+people["weekday"] = people["born"].dt.day_name()
+people[["first", "last", "born", "weekday"]]
+```
+:::
+
+The next section brings data in from files, starting with [importing](../section-02/lesson-01.qmd).

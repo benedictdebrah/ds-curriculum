@@ -1,0 +1,99 @@
+The mean of the numbers 1, 2 and 3 is 2. If they stand for bus, car and bicycle, that mean is
+nonsense. What you may calculate depends on what the values mean, not on how they are stored.
+
+## Kinds of variables
+
+| Kind                 | Example                   | Sensible summary             |
+|:---------------------|:--------------------------|:-----------------------------|
+| Nominal: names       | Species, city             | Counts, most frequent value  |
+| Ordinal: ordered     | Low, medium, high         | Counts, median category      |
+| Discrete: counted    | Number of children        | Mean, median, counts         |
+| Continuous: measured | Weight, temperature       | Mean, median, spread         |
+
+Phone numbers and postal codes are names made of digits. Read them as text, or leading zeros
+disappear.
+
+## Categories with an order
+
+```{python}
+import pandas as pd
+
+survey = pd.DataFrame({
+    "pain": ["mild", "none", "severe", "mild", "none", "mild"],
+})
+print(survey["pain"].value_counts().sort_index())
+```
+
+Alphabetically, *none* comes between *mild* and *severe*. Tell pandas the real order:
+
+```{python}
+levels = ["none", "mild", "moderate", "severe"]
+survey["pain"] = pd.Categorical(
+    survey["pain"], categories=levels, ordered=True
+)
+print(survey["pain"].value_counts().sort_index())
+```
+
+Two things improved. The order is right, and *moderate* appears with a count of 0. That nobody chose
+it is a result too.
+
+Ordered categories can be compared:
+
+```{python}
+print((survey["pain"] >= "mild").sum())
+print(survey["pain"].max())
+```
+
+Charts and tables follow the same order.
+
+## Values that do not belong
+
+A value outside the categories becomes missing, without a warning:
+
+```{python}
+answers = pd.Series(["none", "Mild", "severe"])
+converted = pd.Categorical(answers, categories=levels, ordered=True)
+print(converted.isna().sum())
+```
+
+*Mild* with a capital letter is not in the list. Count missing values before and after converting.
+
+## Making groups from numbers
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+size = pd.cut(
+    penguins["body_mass"],
+    bins=[0, 3500, 4750, 7000],
+    labels=["small", "medium", "large"],
+)
+print(size.value_counts().sort_index())
+```
+
+Each bin leaves out its lower limit and includes its upper one, so 3,500 grams is small. You lose
+detail this way: 3,501 and 4,750 grams now look alike. Group numbers to explain a result, not before
+analyzing them.
+
+## Practice
+
+1. Which kind of variable is each of these: shoe size, blood type, school grade from A to F, time to
+   run a mile?
+2. Store the months `["july", "may", "june", "may"]` as ordered categories and sort them.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+Shoe size is discrete: it comes in fixed steps. Blood type is nominal, the grade is ordinal, and the
+time is continuous.
+
+```{python}
+months = pd.Series(pd.Categorical(
+    ["july", "may", "june", "may"],
+    categories=["may", "june", "july"],
+    ordered=True,
+))
+print(months.sort_values().tolist())
+```
+:::
+
+Next, [clean text and work with dates](lesson-07.qmd).

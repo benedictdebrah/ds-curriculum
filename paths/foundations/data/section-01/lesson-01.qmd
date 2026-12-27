@@ -1,0 +1,103 @@
+Between 2007 and 2009, researchers measured 344 penguins on three islands in Antarctica. Each
+penguin has a species, an island, a sex and several measurements. Such data fits a table, and pandas
+is Python's tool for tables. You will use these penguins throughout the course.
+
+## Reading a table
+
+The file [penguins.csv](../../../../resources/penguins.csv) holds one penguin in each row:
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+penguins.head()
+```
+
+This is a *data frame*. Each row is one observation and each column is one variable. The bold
+numbers on the left are the index, which labels the rows. `NaN` marks a missing value: the fourth
+penguin was not measured.
+
+| Column           | Meaning                              |
+|:-----------------|:-------------------------------------|
+| `bill_length`    | Length of the bill in millimeters    |
+| `bill_depth`     | Height of the bill in millimeters    |
+| `flipper_length` | Length of a flipper in millimeters   |
+| `body_mass`      | Weight in grams                      |
+
+## First look
+
+Do these three things with every new dataset:
+
+```{python}
+print(penguins.shape)
+print(penguins.dtypes)
+```
+
+There are 344 rows and 8 columns. `str` columns hold text, `float64` decimal numbers and `int64`
+whole numbers. A column of numbers that appears as text usually contains something unexpected.
+
+```{python}
+penguins.isna().sum()
+```
+
+Two penguins have no measurements, and the sex of 11 is unknown.
+
+```{python}
+penguins.describe().round(1)
+```
+
+`describe` summarizes the numeric columns. Look for impossible values. A penguin between 2.7 and 6.3
+kilograms is plausible. One of 0 would not be.
+
+## Choosing columns
+
+One name gives a single column, called a *series*. A list of names gives a smaller table:
+
+```{python}
+print(penguins["body_mass"].mean())
+penguins[["species", "body_mass"]].head(3)
+```
+
+The mean weight is about 4.2 kilograms. pandas skips missing values in such summaries, unlike NumPy.
+
+```{python}
+print(penguins["species"].unique())
+```
+
+## Making a table yourself
+
+```{python}
+pd.DataFrame({
+    "city": ["Accra", "Lagos", "Nairobi"],
+    "visits": [120, 340, 215],
+})
+```
+
+::: {.callout-note}
+## What is one row?
+Before any analysis, finish this sentence: *each row is one ...* Here it is a penguin. In sales data
+it could be an order, a product in an order, or a day. Many wrong results start with a wrong answer.
+:::
+
+## Practice
+
+Use [airquality.csv](../../../../resources/airquality.csv), with daily measurements from New York.
+
+1. How many rows and columns does it have? What is one row?
+2. Which columns have missing values?
+3. What was the highest temperature, in degrees Fahrenheit?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+print(air.shape)
+print(air.isna().sum())
+print(air["Temp"].max())
+```
+
+Each row is one day. `Ozone` and `Solar.R` have missing values.
+:::
+
+Next, [choose rows and add columns](lesson-02.qmd).

@@ -1,0 +1,118 @@
+A table with 344 penguins shows you nothing. The same numbers as dots show three groups at a glance.
+This lesson explains what a chart is made of, and builds one step by step.
+
+## Data becomes position, color and size
+
+Every chart connects variables to something you can see. Choose the strongest signal for what
+matters most:
+
+| You can show a variable as | How well people compare it |
+|:---------------------------|:---------------------------|
+| Position along an axis     | Very well                  |
+| Length of a bar            | Well                       |
+| Color for categories       | Well, up to about seven    |
+| Size of an area            | Poorly                     |
+| Shade of a color           | Poorly                     |
+
+## Building a chart
+
+```{python}
+#| fig-alt: "Scatter plot of body mass against flipper length. Penguins with longer flippers are heavier."
+import matplotlib.pyplot as plt
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.scatter(penguins["flipper_length"], penguins["body_mass"])
+plt.show()
+```
+
+`fig` is the whole picture and `ax` is the area with the axes, on which you draw. The relationship
+is visible, but a reader cannot tell what the axes mean, and dots hide each other.
+
+Now add color for the species, transparency and labels:
+
+```{python}
+#| fig-alt: "The same scatter plot colored by species. Gentoo penguins form a separate group with long flippers and high mass, while Adelie and Chinstrap penguins overlap."
+colors = {
+    "Adelie": "#0b6b57", "Chinstrap": "#d08a3c", "Gentoo": "#4a5fc1"
+}
+
+fig, ax = plt.subplots(figsize=(6, 4))
+for species, group in penguins.groupby("species"):
+    ax.scatter(
+        group["flipper_length"],
+        group["body_mass"],
+        color=colors[species],
+        alpha=0.6,
+        label=species,
+    )
+ax.set_xlabel("Flipper length (mm)")
+ax.set_ylabel("Body mass (g)")
+ax.set_title("Gentoo penguins are larger than the other species")
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(frameon=False)
+plt.show()
+```
+
+The title states the finding, not only the topic. The axis labels name the variable and its unit.
+
+## Interactive charts
+
+Plotly draws a similar chart from the table directly. Readers can point at a dot, zoom, and click a
+name in the legend to hide a species:
+
+```{python}
+import plotly.express as px
+
+figure = px.scatter(
+    penguins,
+    x="flipper_length",
+    y="body_mass",
+    color="species",
+    color_discrete_map=colors,
+    opacity=0.6,
+    labels={
+        "flipper_length": "Flipper length (mm)",
+        "body_mass": "Body mass (g)",
+        "species": "Species",
+    },
+    title="Gentoo penguins are larger than the other species",
+)
+figure.show()
+```
+
+Use Matplotlib for printed reports, and Plotly when readers can explore on a screen.
+
+::: {.callout-important}
+## Before you show a chart
+- Does it answer one question?
+- Can a reader understand it without you?
+- Do all axes have a name and a unit?
+- Is everything that does not help removed?
+- Does it work without color? About 1 in 12 men cannot tell some colors apart.
+:::
+
+## Practice
+
+Draw a scatter plot of temperature and ozone from the air quality data. Label both axes and write a
+title that states what you see.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+#| fig-alt: "Scatter plot of ozone against temperature. Ozone is low on days below 75 degrees and rises steeply on warmer days."
+air = pd.read_csv("resources/airquality.csv")
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.scatter(air["Temp"], air["Ozone"], color="#0b6b57", alpha=0.6)
+ax.set_xlabel("Highest temperature (°F)")
+ax.set_ylabel("Mean ozone (ppb)")
+ax.set_title("Ozone rises on hot days")
+plt.show()
+```
+:::
+
+Next, show how values are [distributed](lesson-02.qmd).

@@ -1,0 +1,111 @@
+The file opens, the program runs, and the mean price is 0. Somewhere, prices such as *1.250,00* were
+read as text or cut off. Most trouble with imported data happens in the first line of code, so this
+lesson is about getting that line right.
+
+## Reading CSV files
+
+A CSV file is plain text with one row in each line and commas between values:
+
+```{python}
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+print(penguins.shape)
+```
+
+`resources/penguins.csv` is a relative path: it starts at the folder your program runs in. Avoid
+full paths such as `C:\Users\Ama\data.csv`, which work on one computer only.
+
+## Files that are not quite standard
+
+Here is a file as many European programs write it. `StringIO` lets us treat text as a file:
+
+```{python}
+from io import StringIO
+
+text = """Export of 2026-03-01
+id;city;price;sold
+007;Rome;1.250,50;yes
+008;Oslo;980,00;no
+009;Bern;n/a;yes
+"""
+pd.read_csv(StringIO(text), sep=";", skiprows=1)
+```
+
+The table looks fine, but it is not:
+
+- `id` lost its zeros, because it was read as a number.
+- `price` is still text, because of the comma.
+
+Tell pandas what the file contains:
+
+```{python}
+sales = pd.read_csv(
+    StringIO(text),
+    sep=";",
+    skiprows=1,
+    decimal=",",
+    thousands=".",
+    dtype={"id": str},
+    true_values=["yes"],
+    false_values=["no"],
+)
+print(sales)
+print(sales["price"].sum())
+```
+
+`n/a` became a missing value without help. If your file uses something else, such as `-99`, add
+`na_values=["-99"]`. If special letters look wrong, try `encoding="latin-1"`.
+
+::: {.callout-important}
+## After every import
+1. `shape`: are all rows there?
+2. `head()`: are the columns in the right place?
+3. `dtypes`: are numbers numbers?
+4. `isna().sum()`: is anything missing that should not be?
+:::
+
+## Other formats
+
+```python
+pd.read_excel("sales.xlsx", sheet_name="March")   # needs openpyxl
+pd.read_json("sales.json")
+pd.read_parquet("sales.parquet")                  # needs pyarrow
+pd.read_csv("https://example.org/sales.csv")      # from the web
+```
+
+Parquet files are small, quick to read, and remember the type of every column. They suit large data
+that only programs read.
+
+## Never change the original
+
+Keep files as you received them, in a folder of their own, and make every correction in code. Then
+you can always start again, and others can see what you changed.
+
+## Practice
+
+Read this text so that `code` keeps its zeros, `weight` is a number, and `-1` counts as missing:
+
+```{python}
+text = "code|weight\n0012|4,5\n0345|-1\n0999|6,1\n"
+```
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+parcels = pd.read_csv(
+    StringIO(text),
+    sep="|",
+    decimal=",",
+    dtype={"code": str},
+    na_values=["-1"],
+)
+print(parcels)
+print(parcels["weight"].mean())
+```
+
+The mean is 5.3. With -1 counted as a weight, it would have been 3.2.
+:::
+
+Next, [save your results](lesson-02.qmd).

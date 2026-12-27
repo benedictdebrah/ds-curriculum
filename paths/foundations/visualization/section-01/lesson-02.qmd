@@ -1,0 +1,130 @@
+Two groups can have the same mean and still look nothing alike. A distribution shows where values
+lie, how far they spread, and whether there are several peaks or strange values.
+
+```{python}
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+mass = penguins["body_mass"].dropna()
+```
+
+## Histograms
+
+A histogram divides the range into intervals, called bins, and counts the values in each:
+
+```{python}
+#| fig-alt: "Three histograms of body mass with 5, 20 and 100 bins. Five bins hide the shape, 20 show a peak near 3,700 grams with a long tail to the right, and 100 are mostly noise."
+fig, axes = plt.subplots(1, 3, figsize=(8, 2.8), sharex=True)
+for ax, bins in zip(axes, [5, 20, 100]):
+    ax.hist(mass, bins=bins, color="#0b6b57")
+    ax.set_title(f"{bins} bins")
+    ax.set_xlabel("Body mass (g)")
+fig.tight_layout()
+plt.show()
+```
+
+The data is the same in all three. Too few bins hide the shape, and too many show noise. Always try
+several.
+
+When you look at a histogram, describe four things:
+
+1. **Center**: where are most values?
+2. **Spread**: how wide is it?
+3. **Shape**: is it symmetric, or does it have a long tail on one side? Is there more than one peak?
+4. **Surprises**: are there gaps or values far from the rest?
+
+A long tail to the right pulls the mean above the median:
+
+```{python}
+print(mass.mean().round(0), mass.median())
+```
+
+## Box plots
+
+Box plots compare several groups in little space:
+
+```{python}
+#| fig-alt: "Box plots of body mass by species. The Gentoo box lies far above the other two, which are at a similar height. Two Chinstrap penguins are drawn as outliers."
+groups = [g["body_mass"].dropna() for _, g in penguins.groupby("species")]
+names = sorted(penguins["species"].unique())
+
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ax.boxplot(groups, tick_labels=names, medianprops={"color": "#0b6b57"})
+ax.set_ylabel("Body mass (g)")
+plt.show()
+```
+
+The line in the box is the median. The box holds the middle half of the values, so its height is the
+interquartile range. The whiskers reach the last values within 1.5 times that range, and points
+beyond them are drawn one by one. Such a point is unusual, not necessarily wrong.
+
+## What a box plot hides
+
+```{python}
+#| fig-alt: "Histogram and box plot of the minutes between eruptions of a geyser. The histogram has two peaks. The box plot shows a single box and gives no hint of them."
+waiting = pd.read_csv("resources/faithful.csv")["waiting"]
+
+fig, (top, bottom) = plt.subplots(
+    2, 1, figsize=(6, 3.8), sharex=True, height_ratios=[3, 1]
+)
+top.hist(waiting, bins=25, color="#b9d8cf", edgecolor="white")
+bottom.boxplot(waiting, orientation="horizontal", widths=0.6)
+bottom.set_yticks([])
+bottom.set_xlabel("Minutes between eruptions")
+plt.show()
+```
+
+The geyser has short and long waits, with few in between. The box plot gives no sign of it. Look at
+a histogram first, and use box plots to compare.
+
+::: {.callout-note collapse="true"}
+## Going deeper: density curves
+A density curve is a smooth version of a histogram whose area is 1. It is handy for comparing groups
+of different sizes. Its smoothness has to be chosen, just like the number of bins:
+
+```{python}
+#| fig-alt: "Density curves of flipper length for three species. Adelie and Chinstrap overlap near 190 to 196 millimeters, and Gentoo lies apart near 217."
+from scipy.stats import gaussian_kde
+
+grid = np.linspace(165, 240, 200)
+fig, ax = plt.subplots(figsize=(6, 3))
+for species, group in penguins.groupby("species"):
+    curve = gaussian_kde(group["flipper_length"].dropna())
+    ax.plot(grid, curve(grid), label=species)
+ax.set_xlabel("Flipper length (mm)")
+ax.set_ylabel("Density")
+ax.legend(frameon=False)
+plt.show()
+```
+:::
+
+## Practice
+
+1. Draw a histogram of the ozone values in the air quality data. Describe the center, spread, shape
+   and surprises.
+2. Compare the months with box plots of `Temp`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+#| fig-alt: "Left, a histogram of ozone with most values below 50 and a long tail to the right. Right, box plots of temperature by month, highest in July and August."
+air = pd.read_csv("resources/airquality.csv")
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(8, 3.2))
+left.hist(air["Ozone"].dropna(), bins=20, color="#0b6b57")
+left.set_xlabel("Ozone (ppb)")
+months = [group["Temp"] for _, group in air.groupby("Month")]
+right.boxplot(months, tick_labels=["May", "Jun", "Jul", "Aug", "Sep"])
+right.set_ylabel("Temperature (°F)")
+fig.tight_layout()
+plt.show()
+```
+
+Most ozone values are below 50, with a long tail to the right and one day at 168. July and August
+were warmest, and July varied least.
+:::
+
+Next, draw [categories](lesson-03.qmd).

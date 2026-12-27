@@ -1,0 +1,44 @@
+Choose a dataset, find something worth knowing in it, and explain it in three charts to someone who
+has never seen the data.
+
+## The data
+
+Use the [penguins](../../../../resources/penguins.csv), or find a dataset that interests you. Good
+places to look are [Our World in Data](https://ourworldindata.org), your country's statistics office
+and the [UCI repository](https://archive.ics.uci.edu). It needs at least 100 rows, two numeric
+columns and one column with categories.
+
+## Your task
+
+1. **Describe the data.** Where does it come from, what is one row, and what is missing?
+2. **Ask a question** that the data can answer, in one sentence.
+3. **Explore.** Draw at least one distribution, one comparison of groups and one relationship
+   between two numbers. Keep these in a separate notebook.
+4. **Explain.** Choose the three charts that answer your question best and improve them until they
+   need no explanation.
+5. **Write** a report of at most 500 words around the three charts.
+
+Each chart needs a title that states a finding, axis labels with units, and a sentence below it that
+says what to look at.
+
+::: {.callout-tip collapse="true"}
+## Hint: questions for the penguins
+Can you tell the species apart by their measurements alone? Which two measurements do it best? Does
+the difference between the sexes look the same in every species?
+:::
+
+::: {.callout-warning}
+## Claim only what you saw
+Your data shows that things go together, not that one causes the other. It also describes only the
+cases in it: three islands are not all of Antarctica.
+:::
+
+## Check your work
+
+- Show the charts to someone without the text. What do they conclude?
+- Do all bars start at 0?
+- Did you check whether an overall pattern also holds within groups?
+- Can someone else run your notebook and get the same charts?
+
+Put your report and notebooks in a public GitHub repository with a short README, then submit its
+link below.

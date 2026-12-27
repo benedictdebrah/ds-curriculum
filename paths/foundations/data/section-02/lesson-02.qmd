@@ -1,0 +1,115 @@
+```{python}
+#| echo: false
+# Files written by this lesson go to a temporary folder instead of the repository.
+import os
+import shutil
+import tempfile
+
+folder = tempfile.mkdtemp()
+shutil.copytree("resources", f"{folder}/resources")
+os.chdir(folder)
+```
+
+An analysis that exists only in your notebook helps nobody. This lesson saves tables and charts so
+that others can open them, and so that you can create them again.
+
+```{python}
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+penguins = pd.read_csv("resources/penguins.csv")
+summary = (
+    penguins
+    .groupby("species", as_index=False)
+    .agg(penguins=("species", "size"), mean_mass=("body_mass", "mean"))
+    .round(1)
+)
+```
+
+## A place for results
+
+```{python}
+output = Path("output")
+output.mkdir(exist_ok=True)
+```
+
+Keep results apart from the original data. You should be able to delete the whole folder and create
+it again by running your code.
+
+## Saving tables
+
+```{python}
+summary.to_csv(output / "summary.csv", index=False)
+print((output / "summary.csv").read_text())
+```
+
+Without `index=False`, the row numbers are saved as an extra column without a name.
+
+For people who use Excel, write `summary.to_excel(output / "summary.xlsx", index=False)`, which
+needs the package openpyxl.
+
+A CSV file does not remember types. Categories come back as text, and dates have to be converted
+again:
+
+```{python}
+summary["species"] = summary["species"].astype("category")
+summary.to_csv(output / "summary.csv", index=False)
+again = pd.read_csv(output / "summary.csv")
+print(summary["species"].dtype, again["species"].dtype)
+```
+
+Between steps of your own work, Parquet files avoid this.
+
+## Saving charts
+
+```{python}
+#| fig-alt: "Bar chart of mean body mass. Gentoo penguins weigh about 5,100 grams, the other species about 3,700."
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.bar(summary["species"], summary["mean_mass"], color="#0b6b57")
+ax.set_ylabel("Mean body mass (g)")
+fig.savefig(output / "mass.png", dpi=200, bbox_inches="tight")
+fig.savefig(output / "mass.svg", bbox_inches="tight")
+plt.show()
+```
+
+Use PNG with at least 200 dots per inch for documents. SVG stays sharp at any size and suits web
+pages. `bbox_inches="tight"` stops labels from being cut off.
+
+```{python}
+print(sorted(file.name for file in output.iterdir()))
+```
+
+## Saving an analysis
+
+A result is reproducible if someone else can get it from your files alone. That needs:
+
+- the original data, or where to find it,
+- the code, in an order that runs from top to bottom,
+- the versions of the packages, which `uv.lock` records,
+- a README that says what to run.
+
+::: {.callout-warning}
+## Look before you share
+Tables often contain names, addresses or health details. Share a summary instead of the rows, and
+remember that a group of one person is not anonymous.
+:::
+
+## Practice
+
+Save the mean temperature of each month from the air quality data as `temperature.csv`. Read it
+again and check that it has five rows and two columns.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+monthly = air.groupby("Month", as_index=False)["Temp"].mean().round(1)
+monthly.to_csv(output / "temperature.csv", index=False)
+print(pd.read_csv(output / "temperature.csv").shape)
+```
+:::
+
+Next, decide what to do about [missing data](lesson-03.qmd).
