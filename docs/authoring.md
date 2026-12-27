@@ -27,7 +27,13 @@ print(sum(prices) / len(prices))
 - An error stops the build. To show one on purpose, start the cell with `#| error: true`.
 - `#| echo: false` hides the code and `#| output: false` hides the output.
 
-Add packages with `uv add`. Only add ones that a lesson needs.
+Learners can edit and run each cell on the platform, where Python runs in their browser:
+
+- They can import NumPy, pandas, Matplotlib, Plotly, SciPy and Python's own modules. Add other packages
+  with `uv add` only if you must: the lesson will build, but learners cannot run that code.
+- Data files need to be in `resources/`, with their path written out in the code.
+- They cannot see cells with `echo: false`, so later cells must not depend on them.
+- Programs that take more than a few seconds on your computer take much longer in a browser.
 
 ## Charts and images
 
