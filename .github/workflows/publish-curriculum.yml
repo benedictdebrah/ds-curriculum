@@ -1,5 +1,5 @@
 # Builds the curriculum for every pull request, and publishes it when main changes.
-# Pull requests need no settings. Those needed for publishing are listed in README.md.
+# Pull requests need no settings. Those needed for publishing are listed in docs/publishing.md.
 name: Publish curriculum
 
 on:
