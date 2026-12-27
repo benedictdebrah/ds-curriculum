@@ -1,10 +1,11 @@
-# ds-curriculum
+# Lessons of The Free Data Science School
 
 Lessons for an open-source, self-paced data science learning platform. The web application lives in
 the separate `ds-platform` repository.
 
 ```text
 curriculum_manifest.yaml   Paths, courses, sections and lessons, in the order learners see them
+about.qmd                  The About page
 paths/                     Lessons, written in Quarto
 resources/                 Datasets used by lessons
 docs/                      Guides for authors
@@ -17,6 +18,7 @@ Gianluca Sottile.
 
 | Guide | Contents |
 |---|---|
+| [Updating the website](docs/updating.md) | Change text on GitHub, without installing anything |
 | [Contributing](CONTRIBUTING.md) | Fix or add a lesson |
 | [Authoring](docs/authoring.md) | What lessons can contain, and how the manifest works |
 | [Publishing](docs/publishing.md) | Set up GitHub, publish locally and solve problems |
