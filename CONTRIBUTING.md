@@ -31,41 +31,28 @@ The preview updates when you save. It has no styling, which the platform adds.
 1. Pick a topic from the [roadmap](docs/roadmap.md) and open an issue, so that nobody else starts it.
 2. Copy [`paths/_template.qmd`](paths/_template.qmd) into the right section folder, under a new name
    such as `lesson-03.qmd`. Preview it while you write.
-3. Add it to [`curriculum_manifest.yaml`](curriculum_manifest.yaml):
+3. List it in [`curriculum_manifest.yaml`](curriculum_manifest.yaml) with a new `key`.
 
-   ```yaml
-   - key: frequency-tables        # Permanent. Learners' progress is attached to it.
-     slug: frequency-tables       # Used in the web address
-     title: Frequency Tables
-     source: paths/foundations/statistics/section-01/lesson-03.qmd
-     learning_objectives:
-       - Count the values of a categorical variable.
-     prerequisites: [mean-and-median]   # Optional: keys of other lessons
-     estimated_minutes: 40              # Optional
-   ```
+The [authoring guide](docs/authoring.md) explains code, charts, boxes, data and the manifest.
 
 To put a draft in the repository without publishing it, start its file name with `_` and leave it out
 of the manifest. Quarto cannot preview it until you remove the `_`.
 
-Moving a lesson, renaming it or changing its text is always safe. Never change a `key`.
-
 ## Rules for lessons
 
-The first four are checked automatically.
+These are checked automatically:
 
-- Code is Python and must run without errors, from the top of the repository. Read data with paths
-  such as `resources/data.csv`.
-- Every image needs a description. For plots, use the cell option `fig-alt`.
-- Every Plotly chart needs a title, which also describes it to screen readers. Other interactive
-  widgets do not work.
-- Link to lessons and files with relative paths. Images and CSV files can be linked.
-- Do not repeat the lesson's title or objectives in its text. They come from the manifest.
-- Start from a concrete problem, explain before you calculate, and say how to read the result.
-- Put solutions in a collapsible callout, as in the template.
+- Code is Python and runs without errors.
+- Every image has a description, and every Plotly chart has a title.
+- Links lead to lessons and files that exist.
+- There are no scripts or widgets, except Plotly charts.
 
-Add Python packages with `uv add`. Put datasets in `resources/`, and record their source and license in
-the table in [`resources/README.md`](resources/README.md).
+Reviewers also look for these:
 
+- The lesson starts from a concrete problem and explains before it calculates.
+- The text says how to read each result, and matches it.
+- Practice questions have solutions in a collapsible box.
+- New datasets are listed in [`resources/README.md`](resources/README.md) with their source and license.
 ## Using other people's material
 
 Only use material whose license allows it, and say where it comes from. The
