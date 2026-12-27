@@ -1,0 +1,128 @@
+You ask 50 people how long they travel to work and calculate the mean. A colleague asks 50 others
+and gets a different number. Neither of you made a mistake. How far apart would you expect such
+means to be?
+
+## Samples and populations
+
+The *population* is everyone you want to know about. The *sample* is those you measured. A number
+calculated from the sample, such as its mean, estimates the number for the population.
+
+Usually you never see the population. To learn how estimates behave, we will pretend for once: let
+the 272 waiting times of the Old Faithful geyser be the whole population.
+
+```{python}
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+population = pd.read_csv("resources/faithful.csv")["waiting"].to_numpy()
+print(population.mean().round(1), population.std().round(1))
+```
+
+## Repeating the study
+
+Take a sample of 20, calculate its mean, and do it again:
+
+```{python}
+rng = np.random.default_rng(2)
+for _ in range(4):
+    print(rng.choice(population, size=20).mean())
+```
+
+Each sample gives another mean. Repeat it 10,000 times for three sample sizes:
+
+```{python}
+#| fig-alt: "Four histograms on the same scale. The population has two peaks. Means of 5 values form a wide hill, means of 20 a narrower one and means of 80 a very narrow bell, all centered near 71 minutes."
+sizes = [5, 20, 80]
+means = {
+    n: rng.choice(population, size=(10_000, n)).mean(axis=1) for n in sizes
+}
+
+fig, axes = plt.subplots(1, 4, figsize=(8, 2.6), sharex=True)
+axes[0].hist(population, bins=20, color="#d08a3c")
+axes[0].set_title("Population")
+for ax, n in zip(axes[1:], sizes):
+    ax.hist(means[n], bins=30, color="#0b6b57")
+    ax.set_title(f"Means of {n}")
+for ax in axes:
+    ax.set_yticks([])
+    ax.set_xlabel("Minutes")
+fig.tight_layout()
+plt.show()
+```
+
+The last three histograms show *sampling distributions*: how an estimate varies from sample to
+sample. Three things stand out.
+
+1. They are centered on the mean of the population. The sample mean is not biased.
+2. They get narrower as samples get larger.
+3. They look like a bell, although the population has two peaks. This is the *central limit
+   theorem*: means of many independent values are approximately normal, almost whatever the values
+   look like.
+
+## The standard error
+
+The standard deviation of an estimate is called its *standard error*. For a mean, it is
+
+$$
+SE = \frac{\sigma}{\sqrt{n}}
+$$
+
+```{python}
+for n in sizes:
+    formula = population.std() / np.sqrt(n)
+    print(n, means[n].std().round(1), formula.round(1))
+```
+
+The simulation and the formula agree. Because of the square root, four times as much data only
+halves the error.
+
+In practice you have one sample and do not know $\sigma$. Use the standard deviation of the sample
+instead:
+
+```{python}
+sample = rng.choice(population, size=50)
+print((sample.std(ddof=1) / np.sqrt(50)).round(1))
+```
+
+One sample is enough to estimate how much means would vary between samples. That idea carries the
+rest of this course.
+
+::: {.callout-important}
+## Two different spreads
+The **standard deviation** says how much individual values differ. It does not shrink when you
+collect more data. The **standard error** says how precise an estimate is. It does shrink.
+:::
+
+::: {.callout-warning}
+## More data does not repair a bad sample
+All this assumes that the sample was drawn at random. If you only ask people at a train station, a
+larger sample gives you a more precise answer to the wrong question.
+:::
+
+## Practice
+
+1. The heights of 100 people have a standard deviation of 8 cm. What is the standard error of their
+   mean? How many people would you need for a standard error of 0.4 cm?
+2. Simulate the sampling distribution of the *median* of 20 waiting times. Does it look like a bell?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+The standard error is $8 / \sqrt{100} = 0.8$ cm. Half of that needs four times as many people, so
+400.
+
+```{python}
+#| fig-alt: "Histogram of the medians of samples of 20 waiting times. It leans to one side, with a peak near 77 minutes and a long tail to the left."
+medians = np.median(rng.choice(population, size=(10_000, 20)), axis=1)
+
+fig, ax = plt.subplots(figsize=(6, 2.8))
+ax.hist(medians, bins=30, color="#0b6b57")
+ax.set_xlabel("Median of 20 waiting times (minutes)")
+plt.show()
+```
+
+No, it has a long tail to the left. The central limit theorem is about means.
+:::
+
+There is no simple formula for the median. [The bootstrap](lesson-04.qmd) helps.

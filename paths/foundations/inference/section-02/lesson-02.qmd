@@ -1,0 +1,113 @@
+Comparing two means is among the most common questions in data analysis: old website or new,
+treatment or none, one species or another. The t-test does what you did by shuffling, with a
+formula.
+
+## Two separate groups
+
+```{python}
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+penguins = pd.read_csv("resources/penguins.csv")
+females = penguins.query("sex == 'female'")
+chinstrap = females.query("species == 'Chinstrap'")["body_mass"]
+adelie = females.query("species == 'Adelie'")["body_mass"]
+
+result = stats.ttest_ind(chinstrap, adelie, equal_var=False)
+interval = result.confidence_interval()
+print(round(chinstrap.mean() - adelie.mean(), 0))
+print(round(result.pvalue, 3))
+print(round(interval.low, 0), round(interval.high, 0))
+```
+
+Female Chinstrap penguins are 158 grams heavier on average, with a 95% confidence interval from 42
+to 275 grams and p = 0.008. The interval says more than the p-value: the difference is probably
+real, but it could be small or considerable.
+
+`equal_var=False` selects *Welch's* test, which allows the groups to vary by different amounts. Use
+it by default.
+
+## How it works
+
+The test divides the difference by its standard error:
+
+$$
+t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}
+$$
+
+A $t$ far from 0, roughly beyond 2 in either direction, is hard to explain by chance.
+
+## Is the difference large?
+
+Compare it with the variation within the groups. *Cohen's d* counts standard deviations:
+
+```{python}
+spread = np.sqrt((chinstrap.var() + adelie.var()) / 2)
+print(round((chinstrap.mean() - adelie.mean()) / spread, 1))
+```
+
+As a rough guide, 0.2 is small, 0.5 is medium and 0.8 is large. What matters in the end is what the
+difference means in practice, and that takes knowledge of the subject.
+
+## The same people twice
+
+Eight people had their resting pulse measured before and after a training program. The numbers are
+invented:
+
+```{python}
+before = np.array([82, 75, 91, 68, 77, 85, 73, 88])
+after = np.array([78, 74, 85, 69, 72, 80, 71, 84])
+
+paired = stats.ttest_rel(after, before)
+interval = paired.confidence_interval()
+print((after - before).mean(), round(paired.pvalue, 3))
+print(round(interval.low, 1), round(interval.high, 1))
+```
+
+The pulse fell by 3.25 beats a minute on average, and the interval excludes 0. This *paired* test
+looks at each person's change. Treating the two lists as separate groups would be a mistake:
+
+```{python}
+print(round(stats.ttest_ind(after, before, equal_var=False).pvalue, 2))
+```
+
+People differ much more from each other than each of them changed, and that hides the effect. If
+each value in one list belongs to one value in the other, use the paired test.
+
+Even so, this does not show that the training *caused* the change. There was no comparison group.
+
+::: {.callout-warning}
+## Before you trust a t-test
+- Observations must be independent. Ten measurements of one penguin are not ten penguins.
+- With small samples, check for outliers and strong skew. With 30 or more in each group, moderate
+  skew does little harm, thanks to the central limit theorem.
+- Draw the data first.
+:::
+
+## Practice
+
+1. Do male and female Gentoo penguins differ in flipper length? Give the difference, its interval
+   and the p-value.
+2. Which test would you use to compare the exam results of the same students in May and in June?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+gentoo = penguins.query("species == 'Gentoo'")
+males = gentoo.query("sex == 'male'")["flipper_length"]
+females = gentoo.query("sex == 'female'")["flipper_length"]
+result = stats.ttest_ind(males, females, equal_var=False)
+interval = result.confidence_interval()
+print(round(males.mean() - females.mean(), 1), result.pvalue < 0.001)
+print(round(interval.low, 1), round(interval.high, 1))
+```
+
+Male flippers are clearly longer. Write very small p-values as *p < 0.001*, since the exact number
+means little.
+
+For the students, use the paired test, because each has a result in both months.
+:::
+
+Next, compare [shares instead of means](lesson-03.qmd).

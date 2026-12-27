@@ -1,0 +1,106 @@
+Ozone values have a long tail, with one day at 168. A few extreme days can decide a comparison of
+means. Rank tests use only the order of the values, so an extreme one counts as *the largest* and
+nothing more.
+
+## From values to ranks
+
+```{python}
+import pandas as pd
+from scipy import stats
+
+values = pd.Series([12, 15, 11, 14, 600])
+print(values.rank().tolist())
+```
+
+The value 600 gets rank 5. It would get the same rank if it were 16.
+
+## Two separate groups
+
+Was there more ozone in August than in May?
+
+```{python}
+air = pd.read_csv("resources/airquality.csv").dropna(subset=["Ozone"])
+may = air.query("Month == 5")["Ozone"]
+august = air.query("Month == 8")["Ozone"]
+print(may.median(), august.median())
+
+result = stats.mannwhitneyu(august, may)
+print(result.pvalue < 0.001)
+print(round(result.statistic / (len(august) * len(may)), 2))
+```
+
+The *Mann-Whitney test*, also called the Wilcoxon rank-sum test, finds a clear difference. The last
+number is easy to explain: if you pick one day from each month at random, the August day has more
+ozone with a probability of 81%, counting ties as half. Without any difference, it would be 50%.
+
+::: {.callout-warning}
+## It is not a test of medians
+It is often described that way, but it asks whether values in one group *tend to be larger*. The two
+agree when the distributions have the same shape. Report the probability above, or the medians along
+with a chart.
+:::
+
+## Paired values
+
+The *Wilcoxon signed-rank test* replaces the paired t-test. It ranks the sizes of the changes and
+compares those that went up with those that went down. Here are invented pain scores of ten patients
+before and after a treatment:
+
+```{python}
+before = [7, 6, 8, 5, 9, 6, 7, 8, 4, 9]
+after = [5, 5, 4, 6, 3, 3, 2, 1, 4, 1]
+print(round(stats.wilcoxon(after, before).pvalue, 3))
+```
+
+Most scores fell, and chance does not easily explain it.
+
+## Three or more groups
+
+The *Kruskal-Wallis test* asks whether values in at least one group tend to be larger:
+
+```{python}
+months = [group["Ozone"] for _, group in air.groupby("Month")]
+print(stats.kruskal(*months).pvalue < 0.001)
+```
+
+The ozone levels of the five months are not all alike.
+
+## Which one should I use?
+
+| Compare             | Test of means       | Test of ranks        |
+|:--------------------|:--------------------|:---------------------|
+| Two separate groups | `ttest_ind`         | `mannwhitneyu`       |
+| Pairs               | `ttest_rel`         | `wilcoxon`           |
+| Three or more       | `f_oneway`          | `kruskal`            |
+
+Prefer rank tests for ordered categories, such as answers from *bad* to *good*, and for small
+samples with outliers. Prefer means when the mean itself matters. To plan a hospital's budget you
+need the mean cost, however skewed the costs are. For a skewed sample of reasonable size, a
+[bootstrap](../section-01/lesson-04.qmd) interval for the mean is another good choice.
+
+Choose before you see the results. Running both tests and reporting the better one produces false
+alarms.
+
+## Practice
+
+Compare the wind speed of days above 85 degrees with that of all other days, with a rank test. Which
+days had less wind?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+hot = air.query("Temp > 85")["Wind"]
+other = air.query("Temp <= 85")["Wind"]
+print(hot.median(), other.median())
+result = stats.mannwhitneyu(hot, other)
+print(result.pvalue < 0.001)
+print(round(result.statistic / (len(hot) * len(other)), 2))
+```
+
+The hot days. The last number is the probability that a hot day had more wind than another day, and
+it is well below 50%.
+:::
+
+Next, compare [several means at once](lesson-05.qmd).

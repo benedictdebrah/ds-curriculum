@@ -1,0 +1,110 @@
+A shop shows its old page to 200 visitors and a new one to 200 others. With the old page 45 buy
+something, and with the new one
+70. Is the new page better? These are counts, not measurements, so they need another test.
+
+## Comparing two shares
+
+```{python}
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+table = pd.DataFrame(
+    {"bought": [45, 70], "left": [155, 130]}, index=["old", "new"]
+)
+print(table["bought"] / table.sum(axis=1))
+```
+
+The share rose from 22.5% to 35%, which is 12.5 percentage points. An approximate 95% interval for
+the difference uses its standard error:
+
+```{python}
+old, new, n = 45 / 200, 70 / 200, 200
+error = np.sqrt(old * (1 - old) / n + new * (1 - new) / n)
+difference = new - old
+print(round(difference - 1.96 * error, 3), round(difference + 1.96 * error, 3))
+```
+
+The improvement is plausibly between about 4 and 21 percentage points.
+
+::: {.callout-note}
+## Percent or percentage points?
+From 22.5% to 35% is a rise of 12.5 percentage *points*, but of 56 *percent*. Always say which one
+you mean.
+:::
+
+## The chi-square test
+
+The test compares the counts you observed with those you would expect if the page made no
+difference. In total, 115 of 400 visitors bought something, so each page should have had 57.5
+buyers:
+
+```{python}
+result = stats.chi2_contingency(table)
+print(result.expected_freq)
+print(round(result.pvalue, 3))
+```
+
+It adds up how far the counts are from their expectations:
+
+$$
+\chi^2 = \sum \frac{(\text{observed} - \text{expected})^2}{\text{expected}}
+$$
+
+With p = 0.008, chance is a poor explanation. For tables with two rows and two columns, SciPy also
+applies a small correction that makes the test more careful.
+
+Because visitors were assigned to a page at random, this supports the claim that the page caused the
+difference.
+
+## Larger tables
+
+The same test works for any table of counts. Is the share of males different between penguin
+species?
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+counts = pd.crosstab(penguins["species"], penguins["sex"])
+print(counts)
+print(round(stats.chi2_contingency(counts).pvalue, 2))
+```
+
+The p-value of 0.98 fits what the table shows: the sexes are almost equally common everywhere.
+
+A significant result for a large table says that *something* differs, not what. Look at the shares
+to find out.
+
+::: {.callout-warning}
+## Counts, and enough of them
+- Use the counts themselves, never percentages.
+- Each person may appear in only one cell.
+- If an expected count is below 5, use Fisher's exact test instead: `stats.fisher_exact`.
+:::
+
+## Practice
+
+1. Of 120 patients with a new treatment, 90 recovered. Of 110 with the usual one, 66 did. Compare
+   the shares with a test, and describe the result in one sentence.
+2. In a pilot study, 8 of 10 people succeeded with method A and 3 of 12 with method B. Which test
+   fits?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+treatment = np.array([[90, 30], [66, 44]])
+print(round(90 / 120, 2), round(66 / 110, 2))
+print(round(stats.chi2_contingency(treatment).pvalue, 3))
+
+pilot = np.array([[8, 2], [3, 9]])
+print(stats.chi2_contingency(pilot).expected_freq.min())
+print(round(stats.fisher_exact(pilot).pvalue, 2))
+```
+
+With the new treatment 75% recovered, compared with 60% with the usual one, a difference that chance
+does not easily explain (p = 0.022). For the pilot, all expected counts are at least 5, so the
+chi-square test is allowed, but only just. Fisher's test is the safer choice for such small numbers,
+and gives p = 0.03.
+:::
+
+Next, compare groups when [means are a poor summary](lesson-04.qmd).

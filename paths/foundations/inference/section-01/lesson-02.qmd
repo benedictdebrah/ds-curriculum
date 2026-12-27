@@ -1,0 +1,117 @@
+A shop knows that a quarter of its visitors buy something. If 20 people come in, is it surprising
+when 10 of them buy? A probability distribution lists every possible result and how likely it is, so
+you can tell.
+
+## Counting successes: the binomial distribution
+
+It describes how many of $n$ independent tries succeed, when each succeeds with probability $p$.
+
+```{python}
+#| fig-alt: "Bar chart of the binomial distribution with 20 tries and probability 0.25. It peaks at 5 buyers and is close to zero from 10 upwards."
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy import stats
+
+buyers = stats.binom(20, 0.25)
+counts = np.arange(0, 21)
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.bar(counts, buyers.pmf(counts), color="#0b6b57")
+ax.set_xlabel("Buyers among 20 visitors")
+ax.set_ylabel("Probability")
+plt.show()
+```
+
+```{python}
+print(round(buyers.pmf(5), 3))
+print(round(buyers.cdf(9), 3))
+print(round(1 - buyers.cdf(9), 3))
+```
+
+- `pmf(5)` is the probability of exactly 5 buyers.
+- `cdf(9)` is the probability of 9 or fewer.
+- What remains, 0.014, is the probability of 10 or more. That would be a remarkable day.
+
+## Measurements: the normal distribution
+
+Heights, measurement errors and many averages pile up symmetrically around a center. The normal
+distribution has two settings: its mean and its standard deviation. Suppose heights have a mean of
+170 cm and a standard deviation of 8 cm:
+
+```{python}
+heights = stats.norm(170, 8)
+print(round(heights.cdf(180), 3))
+print(round(heights.ppf(0.9), 1))
+```
+
+About 89% of people are shorter than 180 cm. `ppf` works the other way round: 90% are shorter than
+180.3 cm.
+
+For measurements, a single exact value has no useful probability. Ask for ranges instead, which are
+areas under the curve:
+
+```{python}
+#| fig-alt: "Bell curve of heights with a mean of 170. The area from 162 to 178, one standard deviation on each side, is shaded and labelled 68 percent."
+x = np.linspace(142, 198, 300)
+inside = (x >= 162) & (x <= 178)
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(x, heights.pdf(x), color="#0b6b57")
+ax.fill_between(x[inside], heights.pdf(x[inside]), color="#b9d8cf")
+ax.text(170, 0.015, "68%", ha="center")
+ax.set_xlabel("Height (cm)")
+ax.set_ylabel("Density")
+plt.show()
+```
+
+In every normal distribution, about 68% of values lie within one standard deviation of the mean, 95%
+within two and 99.7% within three.
+
+## z-scores
+
+How unusual is a height of 186 cm? Count the standard deviations between the value and the mean:
+
+$$
+z = \frac{x - \mu}{\sigma} = \frac{186 - 170}{8} = 2
+$$
+
+```{python}
+print(round(1 - heights.cdf(186), 3))
+```
+
+Only about 2% are taller. A z-score has no unit, so it lets you compare a height with, say, a test
+result.
+
+## Choosing a distribution
+
+| Situation                                         | Distribution | In SciPy               |
+|:--------------------------------------------------|:-------------|:-----------------------|
+| Successes among a fixed number of tries           | Binomial     | `stats.binom(n, p)`    |
+| Events in a period, such as calls in an hour      | Poisson      | `stats.poisson(mean)`  |
+| Measurements around a center                      | Normal       | `stats.norm(mean, sd)` |
+| Every value in a range equally likely             | Uniform      | `stats.uniform(a, width)` |
+
+::: {.callout-warning}
+## Not everything is normal
+Incomes, waiting times and house prices have long tails to the right. For them, a normal
+distribution would make large values look almost impossible. Draw a histogram before you use one.
+:::
+
+## Practice
+
+1. A machine fills bags with a mean of 500 g and a standard deviation of 4 g. What share contains
+   less than 490 g?
+2. A help desk gets 3 calls an hour on average. How likely is an hour without any call?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(round(stats.norm(500, 4).cdf(490), 4))
+print(round(stats.poisson(3).pmf(0), 3))
+```
+
+About 0.6% of the bags, and about 5% of the hours.
+:::
+
+Next, see what happens to a mean when you [repeat a whole study](lesson-03.qmd).

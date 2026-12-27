@@ -329,3 +329,123 @@ paths:
                   - Claim only what the data shows.
                 prerequisites: [plotting-distributions, plotting-categories, correlation]
                 estimated_minutes: 180
+      - key: probability-and-inference
+        slug: probability-and-inference
+        title: Probability and Inference
+        description: Judge how much a sample can tell you.
+        sections:
+          - key: inference-uncertainty
+            title: Uncertainty
+            lessons:
+              - key: randomness-and-simulation
+                slug: randomness-and-simulation
+                title: Randomness and Simulation
+                source: paths/foundations/inference/section-01/lesson-01.qmd
+                learning_objectives:
+                  - Create random numbers that others can repeat.
+                  - Estimate a probability by simulation.
+                prerequisites: [python-applying-functions]
+                estimated_minutes: 45
+              - key: probability-distributions
+                slug: probability-distributions
+                title: Probability Distributions
+                source: paths/foundations/inference/section-01/lesson-02.qmd
+                learning_objectives:
+                  - Calculate probabilities with binomial and normal distributions.
+                  - Judge how unusual a value is.
+                prerequisites: [randomness-and-simulation, plotting-distributions]
+                estimated_minutes: 50
+              - key: sampling-distributions
+                slug: sampling-distributions
+                title: Sampling Distributions
+                source: paths/foundations/inference/section-01/lesson-03.qmd
+                learning_objectives:
+                  - Explain why estimates differ between samples.
+                  - Tell a standard error from a standard deviation.
+                prerequisites: [probability-distributions]
+                estimated_minutes: 45
+              - key: the-bootstrap
+                slug: the-bootstrap
+                title: The Bootstrap
+                source: paths/foundations/inference/section-01/lesson-04.qmd
+                learning_objectives:
+                  - Measure the precision of any estimate by resampling.
+                  - Say when resampling does not help.
+                prerequisites: [sampling-distributions]
+                estimated_minutes: 40
+              - key: confidence-intervals
+                slug: confidence-intervals
+                title: Confidence Intervals
+                source: paths/foundations/inference/section-01/lesson-05.qmd
+                learning_objectives:
+                  - Calculate intervals for means and shares.
+                  - Explain what 95% confidence means.
+                prerequisites: [the-bootstrap]
+                estimated_minutes: 45
+          - key: inference-tests
+            title: Testing and Study Design
+            lessons:
+              - key: hypothesis-testing
+                slug: hypothesis-testing
+                title: The Logic of Hypothesis Testing
+                source: paths/foundations/inference/section-02/lesson-01.qmd
+                learning_objectives:
+                  - Test a claim by shuffling.
+                  - Explain what a p-value says and what it does not.
+                prerequisites: [confidence-intervals]
+                estimated_minutes: 60
+              - key: comparing-means
+                slug: comparing-means
+                title: Comparing Means
+                source: paths/foundations/inference/section-02/lesson-02.qmd
+                learning_objectives:
+                  - Compare two groups, or the same people twice, with a t-test.
+                  - Report the size of a difference and its uncertainty.
+                prerequisites: [hypothesis-testing]
+                estimated_minutes: 50
+              - key: comparing-proportions
+                slug: comparing-proportions
+                title: Comparing Shares
+                source: paths/foundations/inference/section-02/lesson-03.qmd
+                learning_objectives:
+                  - Compare shares between two groups.
+                  - Use the chi-square test for tables of counts.
+                prerequisites: [hypothesis-testing, describing-two-variables]
+                estimated_minutes: 45
+              - key: rank-tests
+                slug: rank-tests
+                title: Rank Tests
+                source: paths/foundations/inference/section-02/lesson-04.qmd
+                learning_objectives:
+                  - Compare groups without relying on means.
+                  - Choose between tests of means and tests of ranks.
+                prerequisites: [comparing-means]
+                estimated_minutes: 40
+              - key: analysis-of-variance
+                slug: analysis-of-variance
+                title: Analysis of Variance
+                source: paths/foundations/inference/section-02/lesson-05.qmd
+                learning_objectives:
+                  - Compare three or more means with one test.
+                  - Find out which groups differ.
+                prerequisites: [comparing-means]
+                estimated_minutes: 45
+              - key: study-design
+                slug: study-design
+                title: Study Design and Causes
+                source: paths/foundations/inference/section-02/lesson-06.qmd
+                learning_objectives:
+                  - Recognize confounding and selection.
+                  - Say when data supports a claim about causes.
+                prerequisites: [comparing-means]
+                estimated_minutes: 40
+              - key: project-test-a-claim
+                slug: project-test-a-claim
+                title: "Project: Test a Claim"
+                source: paths/foundations/inference/section-02/project-01.qmd
+                is_project: true
+                learning_objectives:
+                  - Plan an analysis before seeing its results.
+                  - Turn an uncertain result into clear advice.
+                prerequisites: [comparing-means, rank-tests, study-design]
+                estimated_minutes: 180

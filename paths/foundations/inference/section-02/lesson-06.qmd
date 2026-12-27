@@ -1,0 +1,106 @@
+People who drink coffee live longer, says a headline. Should you start? No test can answer that from
+the numbers alone. What a study can show is decided by how its data came about.
+
+## Two kinds of studies
+
+In an **experiment**, the researcher decides who gets what. In an **observational study**, the
+researcher only watches. Coffee drinkers may be richer, healthier or older than others to begin
+with. If they live longer, any of that could be the reason.
+
+A variable that influences both sides is called a *confounder*:
+
+```{python}
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(8)
+n = 20_000
+healthy = rng.random(n) < 0.5
+# Healthy people drink coffee more often, and live longer.
+coffee = rng.random(n) < np.where(healthy, 0.7, 0.3)
+years = rng.normal(np.where(healthy, 84, 76), 6)
+people = pd.DataFrame({"healthy": healthy, "coffee": coffee, "years": years})
+
+print(people.groupby("coffee")["years"].mean().round(1))
+```
+
+In this invented world, coffee has no effect at all. Still, those who drink it live about three
+years longer. Comparing like with like removes the illusion:
+
+```{python}
+people.pivot_table(index="healthy", columns="coffee", values="years").round(1)
+```
+
+Within each row, the difference is almost gone. In a real study, you can only do this for
+confounders that you thought of and measured.
+
+## Why random assignment works
+
+Let a coin decide who drinks coffee:
+
+```{python}
+people["assigned"] = rng.random(n) < 0.5
+print(people.groupby("assigned")["healthy"].mean().round(2))
+print(people.groupby("assigned")["years"].mean().round(1))
+```
+
+Both groups now contain the same share of healthy people, and so of everything else, including
+things nobody thought of. If they still differed later, the coffee would be the likely reason.
+
+Two kinds of randomness are easily confused:
+
+| Randomness in      | Allows you to                             |
+|:-------------------|:------------------------------------------|
+| who is **chosen**  | generalize to the population              |
+| who gets **what**  | say that one thing caused another         |
+
+Many good experiments use volunteers. They can show causes, but for people like the volunteers.
+
+## Planning a good experiment
+
+- **Have a comparison group.** Many things improve by themselves.
+- **Assign at random**, and not by convenience, such as mornings against afternoons.
+- **Hide the assignment** where you can. People who expect to feel better often do.
+- **Decide beforehand** on the main outcome, the test and the sample size.
+
+## When you cannot experiment
+
+Nobody can be told to smoke for a study. Observational data is still valuable, with care:
+
+- Draw what could influence what, before you analyze.
+- Compare similar people, or adjust for confounders with a regression, a topic of the next level.
+- Look for other explanations, and say which ones remain.
+
+::: {.callout-warning}
+## Do not adjust for everything
+Suppose exercise lowers weight, and lower weight protects the heart. Comparing only people of the
+same weight would hide part of what exercise does. Adjust for what comes *before* the cause, not for
+its consequences.
+:::
+
+## Selection
+
+During the Second World War, engineers looked at where returning aircraft had been hit, to decide
+where to add armor. The statistician Abraham Wald pointed out that the aircraft hit elsewhere had
+not come back. Always ask who is missing from your data: customers who left, patients who gave up,
+companies that closed.
+
+## Practice
+
+For each claim, name another explanation, then sketch a better study.
+
+1. Children who eat breakfast get better grades.
+2. Customers who use our app spend more, so we should push everyone to install it.
+3. Of the people who finished our course, 95% were satisfied.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+1. Families with more time and money may provide both breakfast and help with homework. Offer
+   breakfast at schools chosen at random and compare the grades.
+2. Loyal customers are more likely to install the app. Show an invitation to a random half of all
+   customers and compare the spending of the two halves, whether they installed it or not.
+3. Those who were not satisfied probably stopped early. Ask everyone who started.
+:::
+
+Put the whole course together in the [project](project-01.qmd).

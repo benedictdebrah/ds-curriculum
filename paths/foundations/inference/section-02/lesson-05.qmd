@@ -1,0 +1,124 @@
+There are three penguin species, so there are three pairs to compare. With ten groups there would be
+45, and a false alarm would be almost certain. Analysis of variance, or ANOVA, asks one question
+first: do the means differ at all?
+
+## The idea
+
+```{python}
+#| fig-alt: "Body mass of single penguins as dots for each species, with a line at each mean. Gentoo lies more than 1,300 grams above the other two, whose means are almost equal."
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+penguins = pd.read_csv("resources/penguins.csv").dropna(subset=["body_mass"])
+names = ["Adelie", "Chinstrap", "Gentoo"]
+groups = [
+    penguins.query("species == @name")["body_mass"].to_numpy()
+    for name in names
+]
+
+rng = np.random.default_rng(1)
+fig, ax = plt.subplots(figsize=(6, 3.5))
+for position, group in enumerate(groups):
+    spread = rng.uniform(-0.15, 0.15, size=len(group))
+    ax.scatter(position + spread, group, s=10, alpha=0.4, color="#0b6b57")
+    ax.hlines(
+        group.mean(), position - 0.3, position + 0.3,
+        color="#d9822b", linewidth=3,
+    )
+ax.set_xticks(range(3), names)
+ax.set_ylabel("Body mass (g)")
+plt.show()
+```
+
+Two things vary: the group means around the overall mean, and the penguins around the mean of their
+group. If the first is large compared with the second, the groups differ. That is the statistic $F$:
+
+$$
+F = \frac{\text{variation between groups}}{\text{variation within groups}}
+$$
+
+Without real differences, $F$ is close to 1.
+
+```{python}
+result = stats.f_oneway(*groups)
+print(round(result.statistic, 1), result.pvalue < 0.001)
+```
+
+$F$ is about 344, so the means clearly differ.
+
+## How much does the group explain?
+
+$\eta^2$ (eta squared) is the share of all variation that lies between the groups:
+
+```{python}
+overall = np.concatenate(groups)
+between = sum(len(g) * (g.mean() - overall.mean()) ** 2 for g in groups)
+total = ((overall - overall.mean()) ** 2).sum()
+print(round(between / total, 2))
+```
+
+The species accounts for two thirds of the variation in body mass.
+
+## Which groups differ?
+
+ANOVA does not say. *Tukey's test* compares all pairs and widens the intervals to allow for the
+number of comparisons:
+
+```{python}
+pairs = stats.tukey_hsd(*groups)
+interval = pairs.confidence_interval()
+for i, j in [(1, 0), (2, 0), (2, 1)]:
+    print(
+        names[i], "-", names[j],
+        round(pairs.statistic[i, j]),
+        [round(interval.low[i, j]), round(interval.high[i, j])],
+    )
+```
+
+Gentoo penguins are about 1.3 to 1.4 kilograms heavier than each of the others. The interval for
+Chinstrap and Adelie contains 0, so the data does not show a difference between them.
+
+::: {.callout-important}
+## Do not run many t-tests instead
+Even three separate tests at the 0.05 level raise the chance of a false alarm from 5% to as much as
+14%. Tukey's test keeps it at 5% for all comparisons together.
+:::
+
+## Assumptions
+
+Observations must be independent, the groups should vary by similar amounts, and the values within
+each group should be roughly normal. The last one matters little in large samples. Check the second:
+
+```{python}
+print([round(g.std(ddof=1)) for g in groups])
+```
+
+These are similar enough. As a rule of thumb, worry when the largest is more than twice the
+smallest. Then use Welch's version, `stats.f_oneway(*groups, equal_var=False)`. For ranks, use the
+Kruskal-Wallis test.
+
+## Practice
+
+1. Do the mean temperatures of the five months in the air quality data differ?
+2. Which months differ from July? Use Tukey's test.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+air = pd.read_csv("resources/airquality.csv")
+months = [group["Temp"].to_numpy() for _, group in air.groupby("Month")]
+print(stats.f_oneway(*months).pvalue < 0.001)
+
+pairs = stats.tukey_hsd(*months)
+for i, name in enumerate(["May", "June", "July", "August", "September"]):
+    print(name, round(pairs.statistic[2, i], 1), pairs.pvalue[2, i] < 0.05)
+```
+
+May, June and September were cooler than July. August was not clearly different. Days in a row are
+not independent, so treat the p-values with caution.
+:::
+
+The last lesson is about what happens [before the data exists](lesson-06.qmd).

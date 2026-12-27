@@ -1,0 +1,120 @@
+The median ozone in New York was 31.5 parts per billion, based on 116 days. How precise is that? The
+formula $s / \sqrt{n}$ is for means only. The bootstrap answers the question for almost any number,
+without a formula.
+
+## The idea
+
+You would like to repeat the study many times, but you have only one sample. The sample is your best
+picture of the population, so draw new samples *from it*. Each has the same size as the original,
+and values are put back after each draw. Some appear twice, and others not at all.
+
+```{python}
+import numpy as np
+
+rng = np.random.default_rng(3)
+small = np.array([3, 8, 9, 14, 20])
+for _ in range(3):
+    resample = rng.choice(small, size=len(small))
+    print(resample, np.median(resample))
+```
+
+`rng.choice` puts values back unless you ask otherwise. The medians differ, and how much they differ
+tells you how precise the original one is.
+
+## Doing it for the ozone values
+
+```{python}
+import pandas as pd
+
+air = pd.read_csv("resources/airquality.csv")
+ozone = air["Ozone"].dropna().to_numpy()
+
+resamples = rng.choice(ozone, size=(10_000, len(ozone)))
+medians = np.median(resamples, axis=1)
+
+print(np.median(ozone))
+print(medians.std().round(1))
+print(np.quantile(medians, [0.025, 0.975]))
+```
+
+The second line is the standard error of the median. The last one contains the middle 95% of the
+resampled medians, which is a *95% confidence interval*. The typical ozone level is not known better
+than that.
+
+```{python}
+#| fig-alt: "Histogram of 10,000 bootstrap medians between about 20 and 45. Two lines mark the interval that holds the middle 95 percent."
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.hist(medians, bins=40, color="#b9d8cf")
+for limit in np.quantile(medians, [0.025, 0.975]):
+    ax.axvline(limit, color="#0b6b57", linewidth=2)
+ax.set_xlabel("Median ozone of a resample (ppb)")
+ax.set_ylabel("Resamples")
+plt.show()
+```
+
+The histogram is ragged because a median is always one of the values, or lies halfway between two of
+them.
+
+## Does it work?
+
+For the mean there is a formula, so we can compare:
+
+```{python}
+means = resamples.mean(axis=1)
+formula = ozone.std(ddof=1) / np.sqrt(len(ozone))
+print(means.std().round(1), formula.round(1))
+```
+
+They agree.
+
+## The short way
+
+SciPy can do the resampling. By default it uses a refined method, called BCa, which corrects for
+skewed results:
+
+```{python}
+from scipy import stats
+
+result = stats.bootstrap((ozone,), np.median, rng=rng)
+low, high = result.confidence_interval
+print(low, high)
+```
+
+The limits can differ slightly from those above, because the method differs and the draws are
+random.
+
+::: {.callout-warning}
+## What the bootstrap cannot do
+- It adds no information. A biased sample stays biased.
+- It needs a reasonable sample. With ten values, the picture of the population is too coarse.
+- It fails for extremes such as the maximum, since no resample can contain a larger value than the
+  original.
+- It assumes independent observations. Days in a row resemble each other, so our interval is
+  probably somewhat too narrow.
+:::
+
+## Practice
+
+Use the body mass of Chinstrap penguins.
+
+1. Calculate a 95% bootstrap interval for the mean.
+2. Do the same for the standard deviation.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+mass = penguins.query("species == 'Chinstrap'")["body_mass"].to_numpy()
+
+resamples = rng.choice(mass, size=(10_000, len(mass)))
+print(np.quantile(resamples.mean(axis=1), [0.025, 0.975]).round(0))
+print(np.quantile(resamples.std(axis=1, ddof=1), [0.025, 0.975]).round(0))
+```
+
+Only the calculation changed. That is the strength of the bootstrap.
+:::
+
+Next, look closer at what such an interval [really says](lesson-05.qmd).

@@ -1,0 +1,123 @@
+"Our customers wait 42 minutes on average." How sure are you? "Between 36 and 48" is a more honest
+answer. A confidence interval gives a range of plausible values instead of a single number that is
+almost certainly a little wrong.
+
+## An interval for a mean
+
+Go about two standard errors to each side of the estimate:
+
+$$
+\bar{x} \pm t \cdot \frac{s}{\sqrt{n}}
+$$
+
+The factor $t$ is close to 2 for 95% confidence, and larger for small samples. SciPy finds it:
+
+```{python}
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+air = pd.read_csv("resources/airquality.csv")
+ozone = air["Ozone"].dropna()
+
+low, high = stats.t.interval(
+    0.95, df=len(ozone) - 1, loc=ozone.mean(), scale=stats.sem(ozone)
+)
+print(round(ozone.mean(), 1), round(low, 1), round(high, 1))
+```
+
+`sem` is the standard error of the mean. The mean ozone was 42.1 parts per billion, with a 95%
+confidence interval from 36.1 to 48.2.
+
+## What does 95% mean?
+
+It describes the method, not this one interval. Let us repeat a study a hundred times in a
+population whose mean we know to be 50:
+
+```{python}
+#| fig-alt: "One hundred horizontal confidence intervals around a vertical line at the true mean of 50. Most cross the line. The few that miss it are drawn in orange."
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(12)
+samples = rng.normal(50, 10, size=(100, 25))
+centers = samples.mean(axis=1)
+margin = stats.t.ppf(0.975, df=24) * stats.sem(samples, axis=1)
+hits = np.abs(centers - 50) <= margin
+
+fig, ax = plt.subplots(figsize=(6, 5))
+colors = np.where(hits, "#0b6b57", "#d9822b")
+ax.hlines(range(100), centers - margin, centers + margin, color=colors)
+ax.axvline(50, color="black", linewidth=1)
+ax.set_xlabel("Value")
+ax.set_ylabel("Study")
+plt.show()
+print(hits.sum())
+```
+
+Each line is the interval of one study. The number printed is how many contain the true mean. In the
+long run it is 95 out of 100. In reality you have one of these lines, and cannot see whether it is
+one that misses.
+
+::: {.callout-warning}
+## Common misreadings
+- *95% of the values lie in the interval.* No, it is about the mean, not about single values. Far
+  fewer ozone values lie between 36 and 48.
+- *Another study's mean will be inside with 95% probability.* No, that mean varies too.
+- *The true mean is inside with 95% probability.* Strictly, the interval either contains it or not.
+  The 95% is how often the method succeeds.
+:::
+
+## What makes an interval narrower?
+
+```{python}
+for n in [25, 100, 400]:
+    print(n, round(2 * stats.t.ppf(0.975, n - 1) * 10 / np.sqrt(n), 1))
+```
+
+These are widths for a standard deviation of 10. Four times as much data halves the width. Asking
+for less confidence, such as 90%, also makes it narrower, but it will miss more often.
+
+## An interval for a share
+
+Of 60 people asked, 18 would buy a product. That is 30%:
+
+```{python}
+result = stats.binomtest(18, 60)
+low, high = result.proportion_ci(method="wilson")
+print(round(low, 2), round(high, 2))
+```
+
+With 60 answers, anything from 20% to 43% is plausible. Remember this when a headline builds on a
+small survey.
+
+## Comparing groups
+
+To compare two groups, calculate an interval for their *difference*, as in [Comparing
+Means](../section-02/lesson-02.qmd). Two separate intervals can overlap even when the difference is
+clear.
+
+## Practice
+
+1. Calculate a 95% interval for the mean flipper length of Gentoo penguins.
+2. Of 200 emails, 24 were answered. Give a 95% interval for the share.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+penguins = pd.read_csv("resources/penguins.csv")
+gentoo = penguins.query("species == 'Gentoo'")["flipper_length"].dropna()
+interval = stats.t.interval(
+    0.95, len(gentoo) - 1, loc=gentoo.mean(), scale=stats.sem(gentoo)
+)
+print(np.round(interval, 1))
+
+share = stats.binomtest(24, 200).proportion_ci(method="wilson")
+print(round(share.low, 3), round(share.high, 3))
+```
+
+The mean is known to within about 1 mm. The share of 12% could plausibly be anywhere from about 8%
+to 17%.
+:::
+
+The next section uses these ideas to [test a claim](../section-02/lesson-01.qmd).

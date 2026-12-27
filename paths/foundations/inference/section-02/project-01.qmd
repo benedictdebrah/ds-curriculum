@@ -1,0 +1,55 @@
+Someone has to make a decision, and wants to know what the data says. Test one claim properly, from
+the question to the advice.
+
+## Choose a claim
+
+Pick one, or bring your own data with at least 40 observations:
+
+- **Penguins**, from [penguins.csv](../../../../resources/penguins.csv): *The difference in body
+  mass between males and females is the same in every species.*
+- **Air quality**, from [airquality.csv](../../../../resources/airquality.csv): *Windy days have
+  less ozone.*
+- **Your own experiment**: for example, does a reminder help your friends to answer sooner? Assign
+  them at random.
+
+## Your task
+
+**Before you calculate**, write down:
+
+1. the question in one sentence, and who cares about the answer,
+2. what one row is, and whether the rows are independent,
+3. the measure you will compare, and the test you will use, with a reason,
+4. how large a difference would matter in practice.
+
+**Then analyze:**
+
+5. draw the data,
+6. estimate the difference with a 95% confidence interval,
+7. run the test you chose,
+8. repeat it in a second way, such as a bootstrap or a rank test, and compare.
+
+**Finally, advise:** write at most 200 words for someone without statistical training. Say what you
+found, how sure you are and what the data cannot show. Avoid the words *significant* and *p-value*.
+
+::: {.callout-tip collapse="true"}
+## Hint: comparing two differences
+For the penguins, calculate the difference between the sexes in each species. Then resample males
+and females within every species, and look at how the three differences vary. Do their intervals
+leave room for equal differences?
+:::
+
+::: {.callout-warning}
+## Stick to your plan
+If you change the question or the test after seeing the results, say so. Exploring is fine, as long
+as you call it that.
+:::
+
+## Check your work
+
+- Does your conclusion answer the question you wrote down first?
+- Did you report the size of the difference, and not only whether there is one?
+- Would you claim a cause? If so, what justifies it?
+- Can someone else run your notebook and get the same numbers? Set a seed.
+
+Put your notebook and your advice in a public GitHub repository with a short README, then submit its
+link below.
