@@ -1,0 +1,83 @@
+Programs work with values: a temperature, a name, whether a payment has arrived. This lesson shows the
+basic kinds of values in Python and how to keep them in variables.
+
+## Kinds of values
+
+Every value has a type, which decides what you can do with it:
+
+```{python}
+print(type(42))
+print(type(21.5))
+print(type("Accra"))
+print(type(True))
+```
+
+| Type    | Holds                                        | Example   |
+|:--------|:---------------------------------------------|:----------|
+| `int`   | Whole numbers                                | `42`      |
+| `float` | Numbers with a decimal part                  | `21.5`    |
+| `str`   | Text, always in quotes                       | `"Accra"` |
+| `bool`  | One of the two truth values                  | `True`    |
+
+Quotes matter. `42` is a number, but `"42"` is text, so `+` behaves differently:
+
+```{python}
+print(42 + 1)
+print("42" + "1")
+```
+
+## Variables
+
+A variable is a name for a value. The equals sign assigns the value on the right to the name on the
+left:
+
+```{python}
+celsius = 21.5
+fahrenheit = celsius * 9 / 5 + 32
+print(fahrenheit)
+```
+
+Python calculates `fahrenheit` once, when it reaches that line. Changing `celsius` later does not
+change it:
+
+```{python}
+celsius = 30
+print(fahrenheit)
+```
+
+Choose names that say what a value means. `price_per_night` is easier to follow than `p`.
+
+## Decimal numbers are approximate
+
+Computers store a `float` in binary, where most decimal fractions have no exact form:
+
+```{python}
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+```
+
+The error is tiny, but it means you should not compare such results with `==`. Check whether they are
+close instead:
+
+```{python}
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+```
+
+## Practice
+
+A hostel charges 18.50 per night. Store the price and a stay of 4 nights in variables, then print the
+sentence `4 nights cost 74.0`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+price_per_night = 18.50
+nights = 4
+print(f"{nights} nights cost {nights * price_per_night}")
+```
+
+The `f` before the quotes lets you put variables and calculations inside curly braces.
+:::

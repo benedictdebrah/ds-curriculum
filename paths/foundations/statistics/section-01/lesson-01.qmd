@@ -1,0 +1,89 @@
+A single number often stands in for a whole sample: the average salary, the typical waiting time.
+This lesson compares the two most common choices, the mean and the median.
+
+## The mean
+
+The mean of $n$ values $x_1, \dots, x_n$ is their sum divided by $n$:
+
+$$
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+$$
+
+Here are the minutes that six patients waited at a clinic:
+
+```{python}
+import numpy as np
+
+waiting = np.array([12, 15, 11, 14, 13, 60])
+print(waiting.mean().round(2))
+```
+
+Five of the six patients waited 15 minutes or less, yet the mean is almost 21. The one wait of 60
+minutes pulls it up, because the mean uses the size of every value.
+
+## The median
+
+The median is the middle value after sorting. With an even number of values, it is the mean of the
+two in the middle:
+
+```{python}
+print(np.sort(waiting))
+print(np.median(waiting))
+```
+
+The median does not depend on how large the largest value is. If the last patient had waited 600
+minutes, the median would still be 13.5.
+
+| Statistic | Uses the size of every value | Resists outliers |
+|:----------|:----------------------------:|:----------------:|
+| Mean      | Yes                          | No               |
+| Median    | No                           | Yes              |
+
+## Look at the data first
+
+The file [faithful.csv](../../../../resources/faithful.csv) records the minutes between eruptions of
+the Old Faithful geyser in the column `waiting`.
+
+```{python}
+#| fig-alt: "Histogram of the minutes between eruptions. There are two peaks, near 55 and near 80 minutes. The mean, 71 minutes, lies between them."
+import matplotlib.pyplot as plt
+import pandas as pd
+
+geyser = pd.read_csv("resources/faithful.csv")
+
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ax.hist(geyser["waiting"], bins=25, color="#b9d8cf", edgecolor="white")
+ax.axvline(geyser["waiting"].mean(), color="#0b6b57", linewidth=3)
+ax.set_xlabel("Minutes between eruptions")
+ax.set_ylabel("Eruptions")
+plt.show()
+```
+
+The waits form two groups. The line marks the mean, which falls between them, where few waits
+actually are. No single number can describe both groups.
+
+::: {.callout-important}
+## Remember
+Draw a chart before you trust a single number.
+:::
+
+## Practice
+
+Seven houses were sold for these prices, in thousands: 210, 225, 230, 240, 250, 265 and 900.
+
+1. Calculate the mean and the median.
+2. Which would you give to someone asking what a typical house costs?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+prices = np.array([210, 225, 230, 240, 250, 265, 900])
+print(prices.mean().round(1), np.median(prices))
+```
+
+Use the median. Six of the seven houses cost less than the mean, because the one sold for 900
+pulls it up.
+:::
+
+Next, find out how far values lie from their center in [Measures of Spread](lesson-02.qmd).

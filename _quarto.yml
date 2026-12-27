@@ -1,0 +1,22 @@
+# Renders lessons as plain HTML. The platform adds the title, navigation, styles and scripts.
+project:
+  output-dir: _build/html
+  # Code runs from the repository root, so data is read with paths such as resources/data.csv.
+  execute-dir: project
+  render:
+    - paths/**/*.qmd
+
+format:
+  html:
+    template: tools/quarto/fragment.html
+    theme: none
+    minimal: true
+    # Keeps equations as LaTeX, which the platform draws.
+    html-math-method: mathjax
+
+filters:
+  - tools/quarto/callouts.lua
+
+execute:
+  echo: true
+  warning: false

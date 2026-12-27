@@ -1,0 +1,58 @@
+Describe a real dataset to someone who has never seen it.
+
+## The data
+
+[airquality.csv](../../../../resources/airquality.csv) holds daily air quality measurements from New
+York, from May to September 1973.
+
+```{python}
+#| echo: false
+import pandas as pd
+
+pd.read_csv("resources/airquality.csv").head()
+```
+
+| Column    | Meaning                                                       |
+|:----------|:--------------------------------------------------------------|
+| `Ozone`   | Mean ozone from 13:00 to 15:00, in parts per billion          |
+| `Solar.R` | Solar radiation from 08:00 to 12:00, in langleys              |
+| `Wind`    | Average wind speed at 07:00 and 10:00, in miles per hour      |
+| `Temp`    | Highest temperature of the day, in degrees Fahrenheit         |
+| `Month`   | Month, from 5 to 9                                            |
+| `Day`     | Day of the month                                              |
+
+## Your task
+
+Write a short report that answers these questions:
+
+1. How many days are recorded, and how many values are missing in each column?
+2. What are the center and the spread of `Ozone` and of `Temp`? Explain your choice of measures.
+3. How does `Temp` differ from month to month?
+4. What does the relationship between `Temp` and `Ozone` look like?
+
+Your report needs:
+
+- at least one histogram and one chart that compares months,
+- labels with units on every axis,
+- one sentence under each chart that says what it shows,
+- a note on how you treated missing values.
+
+::: {.callout-warning}
+## Missing values are not zeros
+An empty cell means that nothing was measured. Replacing it with 0 would lower the mean and invent
+days with perfectly clean air.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint: where to start
+`data.isna().sum()` counts the missing values in each column, and `data.groupby("Month")` splits the
+days by month. Draw the histograms before choosing your measures.
+:::
+
+## Check your work
+
+- Could a reader repeat your analysis from your repository alone?
+- Does each number have a unit?
+- Do your measures suit the shape of each column?
+
+Put your report in a public GitHub repository with a short README, then submit its link below.

@@ -1,0 +1,131 @@
+Two samples can have the same [mean](lesson-01.qmd) and still look very different. Measures of spread
+describe how far apart the values are.
+
+## Same mean, different samples
+
+Five patients were timed at each of two clinics:
+
+```{python}
+import numpy as np
+
+north = np.array([12, 13, 14, 15, 16])
+south = np.array([2, 8, 14, 20, 26])
+
+print(north.mean(), south.mean())
+```
+
+Both means are 14 minutes, but a visit to the southern clinic is much harder to plan. Point at the
+chart to read its values:
+
+```{python}
+import plotly.graph_objects as go
+
+figure = go.Figure()
+figure.add_scatter(x=north, y=["North"] * 5, mode="markers", name="North")
+figure.add_scatter(x=south, y=["South"] * 5, mode="markers", name="South")
+figure.update_traces(marker_size=14)
+figure.update_layout(
+    title="Waits vary little in the north and a lot in the south",
+    xaxis_title="Minutes",
+    showlegend=False,
+)
+figure.show()
+```
+
+## Variance and standard deviation
+
+The sample variance is based on the squared distances from the mean:
+
+$$
+s^2 = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2
+$$
+
+Its unit is squared, here square minutes. The standard deviation $s = \sqrt{s^2}$ returns to the
+original unit, so it is easier to interpret. This prints both for each clinic, the variance first:
+
+```{python}
+for name, sample in [("North", north), ("South", south)]:
+    print(name, sample.var(ddof=1), sample.std(ddof=1).round(2))
+```
+
+::: {.callout-warning}
+## NumPy divides by n unless you ask otherwise
+Use `ddof=1` for a sample. Distances are measured from the sample's own mean, which makes them a
+little too small on average. Dividing by $n - 1$ corrects the variance for this.
+:::
+
+## Interquartile range
+
+The interquartile range (IQR) is the distance between the first and third quartiles, so it covers the
+middle half of the data:
+
+```{python}
+q1, q3 = np.quantile(south, [0.25, 0.75])
+print(q3 - q1)
+```
+
+Like the median, it resists outliers. See what one very long wait does to each measure:
+
+```{python}
+#| fig-alt: "Bar chart comparing the southern clinic with and without one extra wait of 90 minutes. The standard deviation rises from about 9 to about 32 minutes, and the interquartile range from 12 to 15 minutes."
+import matplotlib.pyplot as plt
+
+
+def iqr(values):
+    q1, q3 = np.quantile(values, [0.25, 0.75])
+    return q3 - q1
+
+
+with_outlier = np.append(south, 90)
+positions = np.arange(2)
+
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ax.bar(
+    positions - 0.2,
+    [south.std(ddof=1), iqr(south)],
+    0.4,
+    label="Original",
+    color="#0b6b57",
+)
+ax.bar(
+    positions + 0.2,
+    [with_outlier.std(ddof=1), iqr(with_outlier)],
+    0.4,
+    label="With one wait of 90 minutes",
+    color="#d08a3c",
+)
+ax.set_xticks(positions, ["Standard deviation", "Interquartile range"])
+ax.set_ylabel("Minutes")
+ax.set_ylim(0, 42)
+ax.legend(frameon=False)
+plt.show()
+```
+
+| Center | Spread to report with it | Suits                        |
+|:-------|:-------------------------|:-----------------------------|
+| Mean   | Standard deviation       | Symmetric data, no outliers  |
+| Median | Interquartile range      | Skewed data or outliers      |
+
+## Practice
+
+The temperatures at noon on five days were 18, 21, 19, 22 and 20 degrees.
+
+1. Calculate the sample standard deviation by hand, then check it with NumPy.
+2. What would change if every day had been 5 degrees warmer?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+The mean is 20. The squared distances are 4, 1, 1, 4 and 0, which add up to 10. The variance is
+$10 / 4 = 2.5$, so the standard deviation is $\sqrt{2.5} \approx 1.58$.
+
+```{python}
+temperatures = np.array([18, 21, 19, 22, 20])
+print(temperatures.std(ddof=1).round(2))
+print((temperatures + 5).std(ddof=1).round(2))
+```
+
+Adding 5 to every value moves the mean but leaves the distances between values unchanged.
+:::
+
+Now use both lessons on real data in the [project](project-01.qmd).

@@ -1,0 +1,44 @@
+Start with a concrete question or problem that this lesson helps to solve. Two or three sentences are
+enough. The platform shows the title and objectives above this text.
+
+## First idea
+
+Explain the idea in words, then show it:
+
+```{python}
+values = [2, 4, 9]
+print(sum(values) / len(values))
+```
+
+Say how to read the output. Write formulas between dollar signs, such as $\bar{x}$.
+
+## See it in a chart
+
+```{python}
+#| fig-alt: "Say what the chart shows, for someone who cannot see it."
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.bar(["A", "B", "C"], values, color="#0b6b57")
+ax.set_ylabel("Unit")
+plt.show()
+```
+
+::: {.callout-warning}
+## A common mistake
+Name a misunderstanding and explain how to avoid it.
+:::
+
+## Practice
+
+1. Ask for something the reader can do with what they just learned.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(max(values) - min(values))
+```
+
+Explain why, not only how.
+:::
