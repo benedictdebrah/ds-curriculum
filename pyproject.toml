@@ -1,0 +1,58 @@
+[project]
+name = "ds-curriculum"
+version = "0.1.0"
+description = "Lessons for an open-source, self-paced data science learning platform"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Publishing
+    "boto3>=1.37,<2",
+    "pydantic>=2.10,<3",
+    "pyyaml>=6.0.2,<7",
+    # Running lessons
+    "ipykernel>=6.29,<8",
+    "matplotlib>=3.10,<4",
+    "nbclient>=0.10,<1",
+    "nbformat>=5.10,<6",
+    "numpy>=2.2,<3",
+    "pandas>=2.2,<4",
+    "plotly>=6.0,<7",
+]
+
+[dependency-groups]
+dev = [
+    "moto[s3,server]>=5.1,<6",
+    "mypy>=1.14,<3",
+    "pytest>=8.3,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "RUF", "S", "SIM", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+files = ["tools", "tests"]
+# Runs inside lessons, where only Plotly's untyped classes are available.
+exclude = ["^tools/ipython/"]
+
+[[tool.mypy.overrides]]
+# The manifest rules are imported from a copy of the platform.
+module = ["app.*", "boto3.*", "botocore.*", "moto.*", "plotly.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
