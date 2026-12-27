@@ -69,8 +69,11 @@ class LocalStorage:
 
     def write(self, key: str, content: bytes) -> None:
         file = self._root / key
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_bytes(content)
+        try:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
+        except OSError as error:
+            raise CurriculumError(f"CONTENT_DIR cannot be written to: {error}") from error
 
 
 class S3Storage:

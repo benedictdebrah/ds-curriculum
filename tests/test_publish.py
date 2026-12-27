@@ -132,6 +132,13 @@ def test_interrupted_uploads_are_finished(built: Path, tmp_path: Path) -> None:
     assert storage.read(f"revisions/{REVISION}/paths/one.html") == b"<p>One</p>"
 
 
+def test_unusable_folders_are_explained(built: Path, tmp_path: Path) -> None:
+    (tmp_path / "content").write_text("a file, not a folder")
+
+    with pytest.raises(CurriculumError, match="CONTENT_DIR cannot be written to"):
+        upload(LocalStorage(tmp_path / "content"), built, REVISION)
+
+
 def test_temporary_problems_are_retried(platform: Platform) -> None:
     platform.answers = [(503, {"detail": "busy"}), (502, "bad gateway"), (200, APPLIED)]
 
