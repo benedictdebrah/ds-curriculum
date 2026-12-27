@@ -1,0 +1,96 @@
+Three shops report their sales for four quarters. That is twelve numbers with two meanings each: a
+shop and a quarter. A matrix keeps both, one in its rows and one in its columns.
+
+## Rows and columns
+
+```{python}
+import numpy as np
+
+sales = np.array([
+    [12, 15, 14, 20],
+    [ 8,  9, 11, 10],
+    [17, 16, 18, 25],
+])
+print(sales.shape)
+```
+
+`shape` says three rows and four columns. Rows always come first, also when you choose values:
+
+```{python}
+print(sales[0, 3])
+print(sales[1])
+print(sales[:, 3])
+```
+
+This is the first shop in the last quarter, everything for the second shop, and the last quarter for
+every shop. A colon alone means *all*.
+
+## Summing along an axis
+
+```{python}
+print(sales.sum())
+print(sales.sum(axis=0))
+print(sales.sum(axis=1))
+```
+
+`axis=0` adds down the rows and leaves one total for each column, so four quarters. `axis=1` adds
+across the columns and leaves one for each row, so three shops. If you mix them up, check the length
+of the result.
+
+## Calculating with a matrix and a list
+
+Subtracting each quarter's mean shows which shops did better than usual:
+
+```{python}
+print((sales - sales.mean(axis=0)).round(1))
+```
+
+The four means were repeated for every row. This is called *broadcasting*. It works because the
+number of means matches the number of columns.
+
+## Matrix multiplication
+
+`*` multiplies position by position. `@` multiplies matrices, which means adding up products. If the
+profit on each sale differs by quarter, the profit of each shop is:
+
+```{python}
+profit = np.array([2.0, 2.0, 2.5, 3.0])
+print(sales @ profit)
+```
+
+For the first shop this is $12 \cdot 2 + 15 \cdot 2 + 14 \cdot 2.5 + 20 \cdot 3 = 149$. In general,
+row $i$ of $Xw$ is
+
+$$
+\sum_{j} x_{ij} w_j
+$$
+
+You will meet this again: a linear regression makes its predictions in exactly this way.
+
+`sales.T` swaps rows and columns, which is called the transpose:
+
+```{python}
+print(sales.T.shape)
+```
+
+## Practice
+
+Two students took three tests. Ama scored 70, 85 and 90, and Kofi scored 60, 75 and 95.
+
+1. Store the scores in a matrix with one row for each student.
+2. Calculate the mean of each student and of each test.
+3. The tests count for 20%, 30% and 50%. Calculate both final grades with `@`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+scores = np.array([[70, 85, 90], [60, 75, 95]])
+print(scores.mean(axis=1).round(1))
+print(scores.mean(axis=0))
+print(scores @ np.array([0.2, 0.3, 0.5]))
+```
+:::
+
+The next section is about programming. It starts with [writing your own
+functions](../section-02/lesson-01.qmd).

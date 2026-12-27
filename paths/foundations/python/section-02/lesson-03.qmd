@@ -1,0 +1,123 @@
+Savings of 1,000 grow by 5% a year. How much is there after each year, and when has it doubled? Each
+year builds on the one before, so the same step has to be repeated. That is what loops do.
+
+## For each item
+
+```{python}
+for city in ["Accra", "Lagos", "Nairobi"]:
+    print(city, len(city))
+```
+
+The indented lines run once for each item, and `city` takes each value in turn.
+
+`range` counts, and as with slices, the end is left out:
+
+```{python}
+savings = 1000
+for year in range(1, 5):
+    savings = savings * 1.05
+    print(year, round(savings, 2))
+```
+
+## Collecting results
+
+Start with an empty list and add to it:
+
+```{python}
+savings = 1000
+history = [savings]
+for year in range(1, 11):
+    savings = savings * 1.05
+    history.append(savings)
+
+print(len(history), round(history[-1], 2))
+```
+
+There are 11 values: the start and ten years.
+
+To use a position and a value together, write `enumerate`. To go through two lists side by side,
+write `zip`:
+
+```{python}
+names = ["Ama", "Kofi"]
+scores = [88, 74]
+for position, name in enumerate(names, start=1):
+    print(position, name)
+for name, score in zip(names, scores):
+    print(name, score)
+```
+
+## While something is true
+
+Use `while` when you do not know how often to repeat:
+
+```{python}
+savings = 1000
+years = 0
+while savings < 2000:
+    savings = savings * 1.05
+    years = years + 1
+
+print(years, round(savings, 2))
+```
+
+The money has doubled after 15 years.
+
+::: {.callout-warning}
+## Loops that never end
+If nothing inside a `while` loop can make its condition false, it runs forever. Stop it with the
+stop button of your notebook, or with Ctrl and C in a terminal.
+:::
+
+## Leaving early
+
+`break` ends a loop, and `continue` skips to the next item:
+
+```{python}
+readings = [12, 15, None, 14, 99, 13]
+total = 0
+for reading in readings:
+    if reading is None:
+        continue
+    if reading > 90:
+        print("suspicious value, stopping")
+        break
+    total = total + reading
+
+print(total)
+```
+
+## Do you need a loop?
+
+Not for arithmetic on arrays. `values * 2` is shorter and much faster than a loop that doubles each
+value. Loops are right when each step depends on the previous one, as with the savings, or when you
+repeat something other than arithmetic, such as reading many files.
+
+## Practice
+
+1. Add up the numbers from 1 to 100 with a loop. Check the result with `sum(range(1, 101))`.
+2. A cup of tea at 90 degrees loses 10% of its temperature each minute. After how many minutes is it
+   below 50 degrees?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+total = 0
+for number in range(1, 101):
+    total = total + number
+print(total, sum(range(1, 101)))
+
+temperature = 90
+minutes = 0
+while temperature >= 50:
+    temperature = temperature * 0.9
+    minutes = minutes + 1
+print(minutes, round(temperature, 1))
+```
+
+The model is too simple for real tea, which cools towards the temperature of the room, not towards
+0.
+:::
+
+Many loops only fill a list. [The next lesson](lesson-04.qmd) shows a shorter way.

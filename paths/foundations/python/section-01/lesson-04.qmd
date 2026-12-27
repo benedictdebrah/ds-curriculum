@@ -1,0 +1,103 @@
+You have six distances in miles and need them in kilometers. With a list, `distances * 1.609` is an
+error. NumPy arrays let you calculate with all values at once.
+
+## Calculating with every value
+
+```{python}
+import numpy as np
+
+miles = np.array([3.1, 6.2, 13.1, 26.2])
+print(miles * 1.609)
+```
+
+The calculation is applied to each value. Two arrays of the same length are combined position by
+position:
+
+```{python}
+minutes = np.array([27, 58, 130, 290])
+print((minutes / miles).round(1))
+```
+
+These are minutes per mile: the longer the run, the slower the pace.
+
+## Creating arrays
+
+```{python}
+print(np.arange(0, 10, 2))
+print(np.linspace(0, 1, 5))
+print(np.zeros(3))
+```
+
+`arange` takes a step and leaves out the end. `linspace` takes the number of values and includes the
+end.
+
+## Summaries
+
+```{python}
+print(miles.sum().round(1), miles.mean().round(2), miles.max())
+print(miles.argmax())
+```
+
+`argmax` gives the position of the largest value, not the value itself.
+
+## Choosing values
+
+Positions and slices work as in lists. More useful is choosing by condition. A comparison gives one
+truth value for each element:
+
+```{python}
+print(miles > 10)
+```
+
+Put that inside the brackets to keep only the values where it is true:
+
+```{python}
+print(miles[miles > 10])
+print(minutes[miles > 10])
+```
+
+Combine conditions with `&` for *and*, `|` for *or* and `~` for *not*, each in its own parentheses:
+
+```{python}
+print(miles[(miles > 5) & (miles < 20)])
+print((miles > 10).sum(), (miles > 10).mean())
+```
+
+The last line counts: `True` is 1 and `False` is 0, so the sum is how many runs were long, and the
+mean is their share.
+
+::: {.callout-warning}
+## One missing value spoils a sum
+NumPy writes missing numbers as `np.nan`. Any calculation that includes one gives `nan`. Functions
+such as `np.nanmean` skip them:
+
+```{python}
+rain = np.array([4.0, np.nan, 2.0])
+print(rain.mean(), np.nanmean(rain))
+```
+:::
+
+An array holds one type of value. If you mix numbers and text, all of them become text.
+
+## Practice
+
+A café recorded these numbers of customers from Monday to Sunday: 84, 91, 78, 102, 130, 164, 149.
+
+1. What is the mean number of customers?
+2. On how many days were there more than 100?
+3. By how much did the number change from each day to the next? Look up `np.diff`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+customers = np.array([84, 91, 78, 102, 130, 164, 149])
+print(customers.mean())
+print((customers > 100).sum())
+print(np.diff(customers))
+```
+
+There are six changes for seven days.
+:::
+
+Next, arrange numbers in rows and columns with [Matrices](lesson-05.qmd).

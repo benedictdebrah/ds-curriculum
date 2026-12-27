@@ -1,0 +1,108 @@
+A delivery is free above 50, costs 5 above 20 and costs 9 otherwise. Programs make such decisions
+with conditions.
+
+## If, elif, else
+
+```{python}
+def delivery_cost(order):
+    if order > 50:
+        return 0
+    elif order > 20:
+        return 5
+    else:
+        return 9
+
+
+print(delivery_cost(80), delivery_cost(35), delivery_cost(20))
+```
+
+Python checks the conditions from top to bottom and runs only the first block that applies. An order
+of 20 costs 9, because 20 is not greater than 20. Test the limits of your conditions: that is where
+mistakes hide.
+
+The order matters. If `order > 20` came first, an order of 80 would never reach the free delivery.
+
+## Comparing
+
+| Write      | To check whether                 |
+|:-----------|:---------------------------------|
+| `a == b`   | they are equal                   |
+| `a != b`   | they differ                      |
+| `a <= b`   | a is at most b                   |
+| `a in b`   | b contains a                     |
+| `a is None`| there is no value                |
+
+A single `=` stores a value, and a double `==` compares. Combine conditions with `and`, `or` and
+`not`:
+
+```{python}
+age = 16
+has_ticket = True
+
+print(age >= 18 and has_ticket)
+print(age >= 18 or has_ticket)
+print("dat" in "database")
+print(12 <= age < 18)
+```
+
+## Conditions for whole columns
+
+`if` decides once. It cannot decide separately for each value of an array:
+
+```{python}
+#| error: true
+import numpy as np
+
+orders = np.array([80, 35, 20, 12])
+if orders > 50:
+    print("free")
+```
+
+Use `np.where` for two outcomes, and `np.select` for more:
+
+```{python}
+print(np.where(orders > 50, "free", "paid"))
+
+costs = np.select([orders > 50, orders > 20], [0, 5], default=9)
+print(costs)
+```
+
+`np.select` also uses the first condition that applies. The costs match those of the function.
+
+::: {.callout-warning}
+## Missing values compare as false
+`np.nan > 50` is false, and so is `np.nan <= 50`. A missing order would therefore get the default of
+9. Deal with missing values first.
+:::
+
+## Practice
+
+Water is frozen up to 0 degrees, liquid below 100 and steam from there on.
+
+1. Write a function `state(celsius)` that returns the right word.
+2. Test it at -5, 0, 50 and 100.
+3. Get the same result for an array of these four values with `np.select`.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+def state(celsius):
+    if celsius <= 0:
+        return "frozen"
+    if celsius < 100:
+        return "liquid"
+    return "steam"
+
+
+print(state(-5), state(0), state(50), state(100))
+
+degrees = np.array([-5, 0, 50, 100])
+conditions = [degrees <= 0, degrees < 100]
+print(np.select(conditions, ["frozen", "liquid"], default="steam"))
+```
+
+After a `return`, the rest of the function is skipped, so no `elif` is needed.
+:::
+
+Next, repeat things with [loops](lesson-03.qmd).

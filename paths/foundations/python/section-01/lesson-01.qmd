@@ -1,0 +1,106 @@
+Suppose you have the prices of ten thousand houses and want to know which district is getting more
+expensive. A spreadsheet can do it, but the steps are hidden in clicks that nobody can check or
+repeat. A program writes every step down. This course uses Python, a free language that is widely
+used for working with data.
+
+## Run your first program
+
+You do not need to install anything. Press **Run** below this code:
+
+```{python}
+print("Hello, data!")
+```
+
+The code is in the shaded box, and what it prints appears below it. The first time takes a while, because
+your browser has to download Python. After that it is quick.
+
+Now press **Edit**, change the text between the quotes, and run it again. You can do this with all code in
+these lessons. It is the quickest way to learn, and you cannot break anything: **Reset** brings the original
+back. Every lesson also has an empty box where you can write code of your own.
+
+Your changes are gone when you leave the page. To keep your work, use a notebook.
+[Google Colab](https://colab.research.google.com) offers them online and needs only a Google account. You can
+also install Python.
+
+## Install it on your computer
+
+Install [uv](https://docs.astral.sh/uv/), which manages Python
+and its packages. Then run these commands in a terminal:
+
+```sh
+uv init my-project
+cd my-project
+uv add pandas matplotlib plotly jupyterlab
+uv run jupyter lab
+```
+
+The last one opens a notebook in your browser. The third one adds packages, which are collections of
+code that others have written. These lessons mostly use:
+
+| Package    | Used for                                   |
+|:-----------|:-------------------------------------------|
+| NumPy      | Fast calculations with many numbers        |
+| pandas     | Tables                                     |
+| Matplotlib | Charts for reports                         |
+| Plotly     | Interactive charts                         |
+
+A program has to import a package before using it. By convention, some get a short name:
+
+```{python}
+import numpy as np
+
+print(np.mean([4, 8, 9]))
+```
+
+## How code runs
+
+Python runs a cell from top to bottom. A `#` starts a comment, which is a note for people:
+
+```{python}
+# Ticket sales on three evenings
+friday = 120
+saturday = 185
+sunday = 95
+print(friday + saturday + sunday)
+```
+
+A notebook remembers what ran before, in the order in which you ran it. After running cells out of
+order, results can depend on something you have since deleted. Choose **Restart and run all** before
+you trust a notebook or share it.
+
+## Reading an error
+
+Everyone gets errors, all the time. Here the name is misspelled:
+
+```{python}
+#| error: true
+print(fridya)
+```
+
+Start with the last line. It names the kind of problem, `NameError`, and explains it. The arrow
+points at the line that failed.
+
+::: {.callout-tip}
+## When you are stuck
+Read the last line of the error, check spelling and brackets, then search for the message. To see
+what something does, run `help(print)`.
+:::
+
+## Practice
+
+1. Print how many minutes there are in a week.
+2. This line fails: `print("Total: " + 5)`. Run it and read the last line of the error. What does
+   Python object to?
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+print(7 * 24 * 60)
+```
+
+The error is a `TypeError`: Python does not join text and a number with `+`. Write `print("Total:",
+5)` instead, which prints both with a space between them.
+:::
+
+Next, look closer at the values that programs work with in [Values and Variables](lesson-02.qmd).

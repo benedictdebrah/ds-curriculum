@@ -8,6 +8,106 @@ paths:
     description: Statistics and programming for newcomers to data science.
     is_default: true
     courses:
+      - key: python-basics
+        slug: python-basics
+        title: Python Basics
+        description: The parts of Python that data analysis relies on.
+        sections:
+          - key: python-basics-first-steps
+            title: First Steps
+            lessons:
+              - key: python-getting-started
+                slug: python-getting-started
+                title: Getting Started with Python
+                source: paths/foundations/python/section-01/lesson-01.qmd
+                learning_objectives:
+                  - Run Python code in a notebook.
+                  - Read an error message and find its cause.
+                estimated_minutes: 30
+              - key: python-values-and-variables
+                slug: python-values-and-variables
+                title: Values and Variables
+                source: paths/foundations/python/section-01/lesson-02.qmd
+                learning_objectives:
+                  - Recognize numbers, text and truth values.
+                  - Store values in variables and use them in calculations.
+                estimated_minutes: 30
+              - key: python-collections
+                slug: python-collections
+                title: Lists and Dictionaries
+                source: paths/foundations/python/section-01/lesson-03.qmd
+                learning_objectives:
+                  - Store several values in lists and dictionaries.
+                  - Choose the collection that suits a task.
+                prerequisites: [python-values-and-variables]
+                estimated_minutes: 35
+              - key: numpy-arrays
+                slug: numpy-arrays
+                title: Arrays
+                source: paths/foundations/python/section-01/lesson-04.qmd
+                learning_objectives:
+                  - Calculate with many values at once.
+                  - Choose values by condition.
+                prerequisites: [python-collections]
+                estimated_minutes: 35
+              - key: numpy-matrices
+                slug: numpy-matrices
+                title: Matrices
+                source: paths/foundations/python/section-01/lesson-05.qmd
+                learning_objectives:
+                  - Choose rows and columns of a matrix.
+                  - Summarize a matrix by row or by column, and multiply matrices.
+                prerequisites: [numpy-arrays]
+                estimated_minutes: 35
+          - key: python-basics-programming
+            title: Programming
+            lessons:
+              - key: python-functions
+                slug: python-functions
+                title: Writing Functions
+                source: paths/foundations/python/section-02/lesson-01.qmd
+                learning_objectives:
+                  - Write functions with inputs, defaults and a result.
+                  - Refuse inputs that make no sense.
+                prerequisites: [numpy-arrays]
+                estimated_minutes: 40
+              - key: python-conditions
+                slug: python-conditions
+                title: Conditions
+                source: paths/foundations/python/section-02/lesson-02.qmd
+                learning_objectives:
+                  - Make decisions with if, elif and else.
+                  - Apply conditions to whole arrays.
+                prerequisites: [python-functions]
+                estimated_minutes: 35
+              - key: python-loops
+                slug: python-loops
+                title: Loops
+                source: paths/foundations/python/section-02/lesson-03.qmd
+                learning_objectives:
+                  - Repeat steps with for and while.
+                  - Decide when a loop is not needed.
+                prerequisites: [python-conditions]
+                estimated_minutes: 40
+              - key: python-applying-functions
+                slug: python-applying-functions
+                title: Applying Functions to Many Values
+                source: paths/foundations/python/section-02/lesson-04.qmd
+                learning_objectives:
+                  - Write list and dictionary comprehensions.
+                  - Choose between arrays, comprehensions and loops.
+                prerequisites: [python-loops]
+                estimated_minutes: 35
+              - key: project-expense-tracker
+                slug: project-expense-tracker
+                title: "Project: Expense Tracker"
+                source: paths/foundations/python/section-02/project-01.qmd
+                is_project: true
+                learning_objectives:
+                  - Solve a problem with several small functions.
+                  - Test functions with normal and unusual inputs.
+                prerequisites: [python-applying-functions]
+                estimated_minutes: 120
       - key: descriptive-statistics
         slug: descriptive-statistics
         title: Descriptive Statistics
@@ -43,19 +143,3 @@ paths:
                   - Handle missing values openly.
                 prerequisites: [mean-and-median, measures-of-spread]
                 estimated_minutes: 120
-      - key: python-basics
-        slug: python-basics
-        title: Python Basics
-        description: The parts of Python that data analysis relies on.
-        sections:
-          - key: python-basics-first-steps
-            title: First Steps
-            lessons:
-              - key: python-values-and-variables
-                slug: python-values-and-variables
-                title: Values and Variables
-                source: paths/foundations/python/section-01/lesson-01.qmd
-                learning_objectives:
-                  - Recognize numbers, text and truth values.
-                  - Store values in variables and use them in calculations.
-                estimated_minutes: 30

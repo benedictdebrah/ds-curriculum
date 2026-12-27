@@ -1,0 +1,54 @@
+Build a small tool that keeps track of what a household spends, and answers questions about it. It
+uses everything from this course, without any package.
+
+## The data
+
+Start with this list, and add at least five entries of your own:
+
+```{python}
+expenses = [
+    {"day": 1, "category": "food", "amount": 42.50},
+    {"day": 1, "category": "transport", "amount": 8.00},
+    {"day": 3, "category": "food", "amount": 17.20},
+    {"day": 4, "category": "rent", "amount": 650.00},
+    {"day": 6, "category": "transport", "amount": 12.40},
+]
+print(expenses[0]["category"])
+```
+
+Each entry is a dictionary, and the list keeps them in order.
+
+## Your task
+
+Write these functions:
+
+1. `total(expenses)` returns the sum of all amounts.
+2. `by_category(expenses)` returns a dictionary with the total of each category.
+3. `largest(expenses)` returns the entry with the highest amount.
+4. `add(expenses, day, category, amount)` adds an entry, and raises a `ValueError` if the amount is
+   not positive.
+5. `report(expenses)` prints each category with its total and its share of all spending, largest
+   first.
+
+Each function needs a one-line description, and only `report` may print.
+
+::: {.callout-tip collapse="true"}
+## Hint: totals by category
+Go through the entries with a loop. For each one, look up the total so far with
+`totals.get(category, 0)`, add the amount, and store it again.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint: largest first
+`sorted(totals.items(), key=lambda pair: pair[1], reverse=True)` sorts pairs of category and total
+by their second part.
+:::
+
+## Check your work
+
+- With the five entries above, the total is 730.10 and food adds up to 59.70.
+- The shares add up to 100%, apart from rounding.
+- `add(expenses, 7, "food", -5)` raises an error and does not change the list.
+- What happens with an empty list? Decide what each function should do, and make it happen.
+
+Put the notebook in a public GitHub repository with a short README, then submit its link below.

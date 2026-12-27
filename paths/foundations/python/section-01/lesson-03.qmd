@@ -1,0 +1,112 @@
+One variable for each temperature of the year would be unbearable. Collections keep many values
+under one name. This lesson covers the two you will use most, lists and dictionaries, and introduces
+two others.
+
+## Lists keep things in order
+
+```{python}
+temperatures = [21.5, 19.0, 23.5, 25.0]
+print(len(temperatures))
+print(temperatures[0])
+print(temperatures[-1])
+```
+
+Python counts positions from 0, so `temperatures[0]` is the first value. Negative positions count
+from the end.
+
+A slice takes several values. It includes the start and leaves out the end:
+
+```{python}
+print(temperatures[1:3])
+print(temperatures[:2])
+```
+
+Lists can change:
+
+```{python}
+temperatures.append(18.5)
+temperatures[1] = 20.0
+print(temperatures)
+print(sorted(temperatures))
+```
+
+`sorted` returns a new list and leaves the original alone.
+
+## Dictionaries look things up
+
+A dictionary connects keys to values, like a phone book connects names to numbers:
+
+```{python}
+population = {"Accra": 2.6, "Kumasi": 3.3, "Tamale": 0.7}
+print(population["Kumasi"])
+
+population["Cape Coast"] = 0.2
+print(len(population))
+```
+
+Asking for a key that does not exist is an error. `get` returns `None`, or a value of your choice:
+
+```{python}
+print(population.get("Paris"))
+print(population.get("Paris", 0))
+```
+
+The numbers here are rounded figures in millions, for illustration.
+
+## Tuples and sets
+
+A **tuple** is a list that cannot change. It suits values that belong together, such as coordinates.
+A **set** keeps each value once, in no particular order:
+
+```{python}
+location = (5.6, -0.19)
+latitude, longitude = location
+print(latitude)
+
+visitors = ["Ama", "Kofi", "Ama", "Esi"]
+print(len(set(visitors)))
+```
+
+| Collection | Written as         | Use it to                          |
+|:-----------|:-------------------|:-----------------------------------|
+| List       | `[1, 2, 2]`        | keep values in order               |
+| Dictionary | `{"a": 1}`         | look a value up by name            |
+| Tuple      | `(1, 2)`           | group values that stay the same    |
+| Set        | `{1, 2}`           | remove duplicates                  |
+
+::: {.callout-warning}
+## Two names, one list
+`b = a` does not copy a list. Both names then refer to the same one:
+
+```{python}
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+```
+
+Write `b = a.copy()` when you want to keep the original.
+:::
+
+## Practice
+
+A shop sold bread, milk, bread, eggs, milk and bread, in that order.
+
+1. Store the sales in a list. How many different products were sold?
+2. Print the last two sales.
+3. Store the prices bread 12, milk 9 and eggs 25 in a dictionary, and print the price of eggs.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+sales = ["bread", "milk", "bread", "eggs", "milk", "bread"]
+print(len(set(sales)))
+print(sales[-2:])
+
+prices = {"bread": 12, "milk": 9, "eggs": 25}
+print(prices["eggs"])
+```
+:::
+
+Lists hold anything, but they are awkward for calculations. [Arrays](lesson-04.qmd) solve that.

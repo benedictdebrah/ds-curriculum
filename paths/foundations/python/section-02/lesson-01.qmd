@@ -1,0 +1,119 @@
+You have converted miles to kilometers in four places, and now notice that the factor was wrong. A
+function keeps a calculation in one place under a name, so there is one thing to correct.
+
+## Defining a function
+
+```{python}
+def to_kilometers(miles):
+    return miles * 1.609
+
+
+print(to_kilometers(26.2))
+print(to_kilometers(3.1))
+```
+
+`def` names the function, and the names in parentheses are its inputs. The indented lines run each
+time the function is called. `return` hands back the result.
+
+Because it only multiplies, the same function also works for an array:
+
+```{python}
+import numpy as np
+
+print(to_kilometers(np.array([3.1, 6.2])))
+```
+
+## Several inputs and defaults
+
+```{python}
+def pace(miles, minutes, digits=1):
+    """Return the minutes needed for each mile."""
+    return round(minutes / miles, digits)
+
+
+print(pace(6.2, 58))
+print(pace(minutes=58, miles=6.2, digits=3))
+```
+
+`digits` has a default, so it can be left out. Naming the inputs in the call makes their order
+irrelevant and the code easier to read. The text in triple quotes describes the function, and
+`help(pace)` shows it.
+
+## Returning is not printing
+
+`print` shows a value to people. `return` gives it to the rest of the program. A function without
+`return` gives back `None`:
+
+```{python}
+def bad_double(x):
+    print(x * 2)
+
+
+result = bad_double(4)
+print(result)
+```
+
+The 8 appeared on the screen but was lost. Calculate and return inside functions, and print outside.
+
+## What happens inside stays inside
+
+```{python}
+#| error: true
+def area(width, height):
+    surface = width * height
+    return surface
+
+
+print(area(3, 4))
+print(surface)
+```
+
+`surface` exists only while the function runs. That is useful: functions cannot accidentally change
+each other's variables.
+
+## Refusing nonsense
+
+```{python}
+#| error: true
+def body_mass_index(kilograms, meters):
+    if meters <= 0 or meters > 3:
+        raise ValueError("height must be in meters")
+    return kilograms / meters**2
+
+
+print(round(body_mass_index(70, 1.75), 1))
+body_mass_index(70, 175)
+```
+
+Without the check, the second call would quietly return a tiny number. An error now is better than a
+wrong result in a report.
+
+::: {.callout-tip}
+## When to write one
+Write a function when you are about to copy a piece of code for the second time. Give it one job,
+and a name that says what it returns.
+:::
+
+## Practice
+
+1. Write `share(part, whole)`, which returns a percentage rounded to one decimal.
+2. Add an input `digits` with the default 1.
+3. Make it raise an error if `whole` is 0, with a message that helps.
+
+::: {.callout-tip collapse="true"}
+## Solution
+
+```{python}
+def share(part, whole, digits=1):
+    """Return part as a percentage of whole."""
+    if whole == 0:
+        raise ValueError("whole must not be 0")
+    return round(part / whole * 100, digits)
+
+
+print(share(1, 3))
+print(share(1, 3, digits=3))
+```
+:::
+
+The check above used `if`, which is the subject of [the next lesson](lesson-02.qmd).

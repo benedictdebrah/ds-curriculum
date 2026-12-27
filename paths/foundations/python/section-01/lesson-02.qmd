@@ -47,6 +47,30 @@ print(fahrenheit)
 
 Choose names that say what a value means. `price_per_night` is easier to follow than `p`.
 
+## Arithmetic
+
+| Write     | To                          | `17` and `5` give |
+|:----------|:----------------------------|------------------:|
+| `a + b`   | add                         | 22                |
+| `a - b`   | subtract                    | 12                |
+| `a * b`   | multiply                    | 85                |
+| `a / b`   | divide                      | 3.4               |
+| `a // b`  | divide and round down       | 3                 |
+| `a % b`   | get the remainder           | 2                 |
+| `a ** b`  | raise to a power            | 1419857           |
+
+Multiplication comes before addition, as in mathematics. Use parentheses when in doubt:
+
+```{python}
+print(2 + 3 * 4, (2 + 3) * 4)
+```
+
+`input` and many files give you numbers as text. `int` and `float` convert them:
+
+```{python}
+print(int("42") + 1, float("21.5") + 1)
+```
+
 ## Decimal numbers are approximate
 
 Computers store a `float` in binary, where most decimal fractions have no exact form:
@@ -81,3 +105,5 @@ print(f"{nights} nights cost {nights * price_per_night}")
 
 The `f` before the quotes lets you put variables and calculations inside curly braces.
 :::
+
+Next, keep many values together in [Lists and Dictionaries](lesson-03.qmd).
