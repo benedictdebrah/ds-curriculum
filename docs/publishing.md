@@ -11,9 +11,9 @@ revision.
 
 ## Set it up
 
-1. Put `ds-platform` on GitHub under the same owner. It must be public, because the workflow reads the
-   manifest rules from its `main` branch. The repository variables `PLATFORM_REPOSITORY` and
-   `PLATFORM_REF` can point elsewhere.
+1. Put `ds-platform` on GitHub under the same owner. The workflow reads the manifest rules from its
+   `main` branch. The repository variables `PLATFORM_REPOSITORY` and `PLATFORM_REF` can point
+   elsewhere. If it is private, [give the workflow a key](#let-the-workflow-read-a-private-platform).
 2. Deploy the platform and create a storage bucket. The platform's `docs/deployment.md` explains how.
 3. In this repository, create an environment called `production` under **Settings → Environments**.
    Allow it for `main` only, plus tags if you want to publish earlier versions.
@@ -32,6 +32,29 @@ revision.
 5. On the platform, set `CURRICULUM_REPOSITORY` to this repository's `owner/name`.
 6. Push to `main`, or start the workflow under **Actions**.
 
+## Let the workflow read a private platform
+
+The workflow uses a deploy key, which can only read `ds-platform`. You need to do this once:
+
+1. Create the key on your computer, outside both repositories:
+
+   ```sh
+   ssh-keygen -t ed25519 -C "ds-curriculum workflow" -f platform-key
+   ```
+
+   Press Enter twice to leave the passphrase empty. This makes two files, `platform-key` and
+   `platform-key.pub`.
+
+2. In **`ds-platform`**, open **Settings → Deploy keys → Add deploy key**. Paste the content of
+   `platform-key.pub`, and leave **Allow write access** off.
+3. In **`ds-curriculum`**, open **Settings → Secrets and variables → Actions → New repository secret**.
+   Name it `PLATFORM_DEPLOY_KEY`, and paste the whole content of `platform-key`, including its first and
+   last line.
+4. Delete both files, then run the workflow again.
+
+GitHub does not give secrets to pull requests from forks, so their check fails while the platform is
+private. To check such a change, read it first, then push it to a branch of this repository.
+
 ## Publish to your own computer
 
 Follow [the steps in the README](../README.md#see-the-lessons-on-your-own-computer). The result of the
@@ -49,7 +72,8 @@ Learners keep their progress either way.
 | `... is not in curriculum_manifest.yaml` | Add the lesson, or start its file name with `_`. |
 | `Quarto could not render the lessons` | Read the Python error above it. |
 | `Quarto is not installed` | Install Quarto, then open a new terminal. |
-| `The platform's manifest rules were not found` | On your computer, put `ds-platform` next to this repository. On GitHub, check that it is public and its `main` branch is complete. |
+| `The platform's manifest rules were not found` | On your computer, put `ds-platform` next to this repository. On GitHub, check that its `main` branch is complete. |
+| `repository ... ds-platform ... not found`, or `Permission denied (publickey)` | The workflow cannot read a private platform. [Give it a key](#let-the-workflow-read-a-private-platform). |
 | `These settings are missing` | On your computer, set them in `.env` and publish with `--env-file .env`. On GitHub, add them to the `production` environment. |
 | `The platform could not be reached` | Start the platform, and check `PLATFORM_URL`. |
 | `Storage refused to write` | Check the bucket name and the key's permissions. |
