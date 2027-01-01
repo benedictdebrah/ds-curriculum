@@ -34,17 +34,8 @@ revision.
 
 ## Publish to your own computer
 
-You need [uv](https://docs.astral.sh/uv/), [Quarto](https://quarto.org) 1.11, and a running copy of
-`ds-platform` next to this repository. Copy `.env.example` to `.env` and fill in the secret from the
-platform's `.env`. Then:
-
-```sh
-uv sync
-uv run python -m tools.build
-uv run --env-file .env python -m tools.publish
-```
-
-The result of the build is in `_build/revision`.
+Follow [the steps in the README](../README.md#see-the-lessons-on-your-own-computer). The result of the
+build is in `_build/revision`.
 
 ## Return to an earlier version
 
@@ -57,11 +48,14 @@ Learners keep their progress either way.
 |---|---|
 | `... is not in curriculum_manifest.yaml` | Add the lesson, or start its file name with `_`. |
 | `Quarto could not render the lessons` | Read the Python error above it. |
-| `The platform's manifest rules were not found` | Check that `ds-platform` is public and its `main` branch is complete. |
-| `These settings are missing` | Add them to the `production` environment. |
+| `Quarto is not installed` | Install Quarto, then open a new terminal. |
+| `The platform's manifest rules were not found` | On your computer, put `ds-platform` next to this repository. On GitHub, check that it is public and its `main` branch is complete. |
+| `These settings are missing` | On your computer, set them in `.env` and publish with `--env-file .env`. On GitHub, add them to the `production` environment. |
+| `The platform could not be reached` | Start the platform, and check `PLATFORM_URL`. |
 | `Storage refused to write` | Check the bucket name and the key's permissions. |
-| `The platform answered 401` | `WEBHOOK_SECRET` differs from the platform's. |
+| `The platform answered 401` | `WEBHOOK_SECRET` differs from the platform's. Restart the platform after changing its `.env`. |
 | `The platform answered 403` | `CURRICULUM_REPOSITORY` on the platform names another repository. |
+| `The platform answered 503` | Set `WEBHOOK_SECRET` and `CURRICULUM_REPOSITORY` on the platform, then restart it. |
 | `The platform already has a newer publication` | Start a new run instead of repeating an old one. |
 
 Running a failed workflow again is safe. The platform ignores run numbers lower than the latest one it
