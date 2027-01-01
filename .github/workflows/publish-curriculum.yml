@@ -1,5 +1,6 @@
 # Builds the curriculum for every pull request, and publishes it when main changes.
-# Pull requests need no settings. Those needed for publishing are listed in docs/publishing.md.
+# The settings it needs are listed in docs/publishing.md. While the platform is private, pull requests
+# from forks cannot be built, because GitHub gives them no secrets.
 name: Publish curriculum
 
 on:
@@ -22,7 +23,8 @@ defaults:
 
 jobs:
   build:
-    # Runs the code in lessons, so it gets no secrets.
+    # Runs the code in lessons, so it gets no secrets for publishing. The key that reads the platform is
+    # deleted from disk before any of that code runs.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,6 +40,8 @@ jobs:
           repository: ${{ vars.PLATFORM_REPOSITORY || format('{0}/ds-platform', github.repository_owner) }}
           ref: ${{ vars.PLATFORM_REF || 'main' }}
           path: ds-platform
+          # Reads that one repository, and nothing else. Empty works if the platform is public.
+          ssh-key: ${{ secrets.PLATFORM_DEPLOY_KEY }}
           sparse-checkout: app/schemas
           persist-credentials: false
 
@@ -100,6 +104,8 @@ jobs:
           repository: ${{ vars.PLATFORM_REPOSITORY || format('{0}/ds-platform', github.repository_owner) }}
           ref: ${{ vars.PLATFORM_REF || 'main' }}
           path: ds-platform
+          # Reads that one repository, and nothing else. Empty works if the platform is public.
+          ssh-key: ${{ secrets.PLATFORM_DEPLOY_KEY }}
           sparse-checkout: app/schemas
           persist-credentials: false
 
